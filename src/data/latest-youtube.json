@@ -11,7 +11,7 @@
   "localThumbnailUrl": "./images/portfolio/youtube/Yc6vVpvMpms.jpg",
   "maxresThumbnailUrl": "https://i.ytimg.com/vi/Yc6vVpvMpms/maxresdefault.jpg",
   "publishedAt": "2026-11-25T15:51:47+00:00",
-  "viewCount": 868,
+  "viewCount": 882,
   "mostViewed": {
     "videoId": "B0WHzAR93bw",
     "title": "ترند این روزا✨#تایپوگرافی #ادیت #ترند",
@@ -35,8 +35,8 @@
       "thumbnailUrl": "https://i.ytimg.com/vi/Yc6vVpvMpms/hqdefault.jpg",
       "maxresThumbnailUrl": "https://i.ytimg.com/vi/Yc6vVpvMpms/maxresdefault.jpg",
       "publishedAt": "2026-11-25T15:51:47+00:00",
-      "updatedAt": "2026-11-25T15:53:27+00:00",
-      "viewCount": 868,
+      "updatedAt": "2026-11-28T16:48:52+00:00",
+      "viewCount": 882,
       "localThumbnailUrl": "./images/portfolio/youtube/Yc6vVpvMpms.jpg"
     },
     {
@@ -61,7 +61,7 @@
       "maxresThumbnailUrl": "https://i.ytimg.com/vi/JYnctRh_Or0/maxresdefault.jpg",
       "publishedAt": "2026-09-28T07:27:32+00:00",
       "updatedAt": "2026-10-28T16:41:22+00:00",
-      "viewCount": 1233
+      "viewCount": 1234
     },
     {
       "videoId": "D9CkGAGQvvg",
@@ -209,5 +209,5 @@
       "viewCount": 883
     }
   ],
-  "lastUpdated": "2026-11-28T14:58:04.700Z"
+  "lastUpdated": "2026-11-28T23:17:07.702Z"
 }
