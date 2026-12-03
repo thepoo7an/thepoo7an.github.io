@@ -34,8 +34,22 @@ export const getMeasurementId = (): string => {
   return '';
 };
 
+/** True when the browser sends a Do Not Track / Global Privacy Control signal. */
+const hasPrivacySignal = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  const win = window as Window & { doNotTrack?: string };
+  return nav.doNotTrack === '1' || win.doNotTrack === '1' || Boolean(nav.globalPrivacyControl);
+};
+
 export const initAnalytics = (): void => {
   if (typeof window === 'undefined' || isInitialized) return;
+
+  // Respect browser-level privacy signals entirely (mirrors public/ga.js).
+  if (hasPrivacySignal()) {
+    isInitialized = true;
+    return;
+  }
 
   const measurementId = getMeasurementId();
 
@@ -75,6 +89,21 @@ export const initAnalytics = (): void => {
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
     document.head.appendChild(script);
+
+    // Consent Mode v2 defaults — analytics cookies stay denied until the
+    // visitor opts in via window.setAnalyticsConsent(true) (see public/ga.js).
+    let storedConsent: string | null = null;
+    try {
+      storedConsent = localStorage.getItem('analytics_consent');
+    } catch {
+      // storage unavailable
+    }
+    window.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: storedConsent === 'granted' ? 'granted' : 'denied',
+    });
 
     window.gtag('js', new Date());
     window.gtag('config', measurementId, {

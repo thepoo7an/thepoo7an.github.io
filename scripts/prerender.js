@@ -6,9 +6,159 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.join(__dirname, '..');
+const SITE_ORIGIN = 'https://thepoo7an.github.io';
+
+/** Escape a value for embedding inside a single-quoted JS string literal. */
+function jsStr(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+}
+
+/** Escape a value for embedding inside an HTML attribute / text node. */
+function htmlEscape(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function injectJsonLd(html, { graph, faqPage }) {
+  const graphJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2);
+  const faqJson = JSON.stringify(faqPage, null, 2);
+  let out = html.replace(
+    /<script type="application\/ld\+json" data-ld="graph">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json" data-ld="graph">\n${graphJson}\n</script>`
+  );
+  out = out.replace(
+    /<script type="application\/ld\+json" data-ld="faq">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json" data-ld="faq">\n${faqJson}\n</script>`
+  );
+  return out;
+}
+
+/** Build the English variant of the prerendered index.html head + body. */
+function buildEnglishPage(template, enAppHtml, meta, structuredData) {
+  const headEnd = template.indexOf('</head>');
+  if (headEnd === -1) throw new Error('No </head> found in dist/index.html');
+  let head = template.slice(0, headEnd);
+  let rest = template.slice(headEnd);
+
+  head = head
+    .replace('<html lang="fa" dir="rtl"', '<html lang="en" dir="ltr"')
+    .replace(
+      '<meta property="og:locale" content="fa_IR">',
+      '<meta property="og:locale" content="en_US">'
+    )
+    .replace(
+      `<link rel="canonical" href="${SITE_ORIGIN}/">`,
+      `<link rel="canonical" href="${SITE_ORIGIN}/en/">`
+    )
+    .replace(
+      `<meta property="og:url" content="${SITE_ORIGIN}/">`,
+      `<meta property="og:url" content="${SITE_ORIGIN}/en/">`
+    );
+
+  // Swap FA copy for EN copy (title, description, og/twitter mirrors, image alt)
+  head = head
+    .split(meta.titleFa)
+    .join(meta.titleEn)
+    .split(htmlEscape(meta.descriptionFa))
+    .join(htmlEscape(meta.descriptionEn))
+    .split(meta.descriptionFa)
+    .join(meta.descriptionEn)
+    .split(meta.ogImageAltFa)
+    .join(meta.ogImageAltEn);
+
+  let html = head + rest;
+  html = injectJsonLd(html, structuredData);
+  html = html.replace('<div id="root"></div>', `<div id="root">${enAppHtml}</div>`);
+  return html;
+}
+
+/**
+ * Patch dist/order.html so its pricing/FAQ/option copy comes from
+ * src/data/content.ts (single source of truth) instead of drifting
+ * hardcoded duplicates.
+ */
+function patchOrderHtml(html, { plans, orderFaqs }) {
+  // --- 1. priceMap (keys are the Persian <option value> strings) ---
+  const priceMapEntries = plans
+    .map(
+      (p) =>
+        `        '${jsStr(p.optionValueFa)}': {\n` +
+        `          titleEn: '${jsStr(p.orderTitleEn)}',\n` +
+        `          priceFa: '${jsStr(p.priceFa)}',\n` +
+        `          priceEn: '${jsStr(p.priceEn)}',\n` +
+        `          timeFa: '${jsStr(p.timeFa)}',\n` +
+        `          timeEn: '${jsStr(p.timeEn)}'\n` +
+        `        }`
+    )
+    .join(',\n');
+  const priceMapRe = /var priceMap = \{[\s\S]*?\n {6}\};/;
+  if (!priceMapRe.test(html)) throw new Error('order.html: priceMap block not found');
+  html = html.replace(priceMapRe, `var priceMap = {\n${priceMapEntries}\n      };`);
+
+  // --- 2. Static Persian FAQ markup (spans/paragraphs) ---
+  for (const f of orderFaqs) {
+    const qRe = new RegExp(`(<span id="faq-q-${f.id}">)[^<]*(</span>)`);
+    const aRe = new RegExp(`(<p id="faq-a-${f.id}">)[^<]*(</p>)`);
+    if (!qRe.test(html) || !aRe.test(html)) {
+      throw new Error(`order.html: FAQ markup for "${f.id}" not found`);
+    }
+    html = html.replace(qRe, `$1${htmlEscape(f.qFa)}$2`);
+    html = html.replace(aRe, `$1${htmlEscape(f.aFa)}$2`);
+  }
+
+  // --- 3. I18N dictionary FAQ strings (fa block first, en block second) ---
+  const i18nKeyByFaqId = {
+    audio: 'faqAudio',
+    delivery: 'faqDelivery',
+    concept: 'faqConcept',
+    revisions: 'faqRev',
+    payment: 'faqPay',
+  };
+  for (const f of orderFaqs) {
+    const key = i18nKeyByFaqId[f.id];
+    if (!key) throw new Error(`order.html: no I18N key mapping for FAQ "${f.id}"`);
+    for (const [suffix, faVal, enVal] of [
+      ['Q', f.qFa, f.qEn],
+      ['A', f.aFa, f.aEn],
+    ]) {
+      let occurrence = 0;
+      const re = new RegExp(`${key}${suffix}: '(?:[^'\\\\]|\\\\.)*'`, 'g');
+      html = html.replace(re, () => {
+        occurrence += 1;
+        return `${key}${suffix}: '${jsStr(occurrence === 1 ? faVal : enVal)}'`;
+      });
+      if (occurrence !== 2) {
+        throw new Error(
+          `order.html: expected 2 occurrences of ${key}${suffix}, found ${occurrence}`
+        );
+      }
+    }
+  }
+
+  // --- 4. typeOpts arrays (fa first, en second); keep each placeholder row ---
+  {
+    let occurrence = 0;
+    const re = /typeOpts: \[[\s\S]*?\]/g;
+    html = html.replace(re, (match) => {
+      occurrence += 1;
+      const placeholderMatch = match.match(/'(?:[^'\\]|\\.)*'/);
+      if (!placeholderMatch) throw new Error('order.html: typeOpts placeholder not found');
+      const labels = plans.map((p) => (occurrence === 1 ? p.optionLabelFa : p.optionLabelEn));
+      const rows = [placeholderMatch[0], ...labels.map((l) => `'${jsStr(l)}'`)]
+        .map((row) => `        ${row}`)
+        .join(',\n');
+      return `typeOpts: [\n${rows}\n      ]`;
+    });
+    if (occurrence !== 2) {
+      throw new Error(`order.html: expected 2 typeOpts arrays, found ${occurrence}`);
+    }
+  }
+
+  return html;
+}
 
 async function prerender() {
-  const distHtmlPath = path.join(rootDir, 'dist', 'index.html');
+  const distDir = path.join(rootDir, 'dist');
+  const distHtmlPath = path.join(distDir, 'index.html');
   if (!fs.existsSync(distHtmlPath)) {
     console.error('Error: dist/index.html not found. Run vite build first.');
     process.exit(1);
@@ -46,29 +196,51 @@ async function prerender() {
     outfile: ssrBundlePath,
   });
 
-  console.log('--- Rendering AppContent to static HTML (Persian / fa) ---');
   // Cache busting query param for dynamic import
-  const { render } = await import(`${ssrBundlePath}?t=${Date.now()}`);
-  const appHtml = render();
+  const { render, buildStructuredData, SITE_META, PLANS, ORDER_FAQS } = await import(
+    `${ssrBundlePath}?t=${Date.now()}`
+  );
 
-  const originalHtml = fs.readFileSync(distHtmlPath, 'utf8');
-  if (!originalHtml.includes('<div id="root"></div>')) {
+  const template = fs.readFileSync(distHtmlPath, 'utf8');
+  if (!template.includes('<div id="root"></div>')) {
     console.warn('Warning: <div id="root"></div> placeholder not found in dist/index.html');
   }
 
-  const updatedHtml = originalHtml.replace(
-    '<div id="root"></div>',
-    `<div id="root">${appHtml}</div>`
-  );
-
-  fs.writeFileSync(distHtmlPath, updatedHtml, 'utf8');
-
-  // Verify
-  const hasKeyText = updatedHtml.includes('تایپوگرافی لیریک موزیک');
+  // --- Persian home page (/) ---
+  console.log('--- Rendering home page (fa) ---');
+  const faAppHtml = render('fa');
+  let faHtml = injectJsonLd(template, buildStructuredData('fa'));
+  faHtml = faHtml.replace('<div id="root"></div>', `<div id="root">${faAppHtml}</div>`);
+  fs.writeFileSync(distHtmlPath, faHtml, 'utf8');
   console.log(
-    `✓ Successfully prerendered index.html (${(appHtml.length / 1024).toFixed(1)} KB static markup injected)`
+    `✓ Prerendered index.html (${(faAppHtml.length / 1024).toFixed(1)} KB static markup)`
   );
-  console.log(`✓ Static SEO validation: Persian keyword verified = ${hasKeyText}`);
+  console.log(
+    `✓ Static SEO validation: Persian keyword verified = ${faHtml.includes('تایپوگرافی لیریک موزیک')}`
+  );
+
+  // --- English home page (/en/) ---
+  console.log('--- Rendering home page (en) ---');
+  const enAppHtml = render('en');
+  const enHtml = buildEnglishPage(template, enAppHtml, SITE_META, buildStructuredData('en'));
+  const enDir = path.join(distDir, 'en');
+  fs.mkdirSync(enDir, { recursive: true });
+  fs.writeFileSync(path.join(enDir, 'index.html'), enHtml, 'utf8');
+  console.log(
+    `✓ Prerendered en/index.html (${(enAppHtml.length / 1024).toFixed(1)} KB static markup)`
+  );
+  console.log(`✓ EN SEO validation: keyword verified = ${enHtml.includes('Lyric Typography')}`);
+
+  // --- order.html content sync from src/data/content.ts ---
+  const orderHtmlPath = path.join(distDir, 'order.html');
+  if (fs.existsSync(orderHtmlPath)) {
+    const orderHtml = fs.readFileSync(orderHtmlPath, 'utf8');
+    const patched = patchOrderHtml(orderHtml, { plans: PLANS, orderFaqs: ORDER_FAQS });
+    fs.writeFileSync(orderHtmlPath, patched, 'utf8');
+    console.log('✓ order.html pricing/FAQ/options synced from src/data/content.ts');
+  } else {
+    console.warn('Warning: dist/order.html not found — skipping content sync');
+  }
 
   // Clean up cache
   try {
@@ -81,7 +253,7 @@ async function prerender() {
   // source files during a build, so local working trees stay clean).
   try {
     const today = new Date().toISOString().split('T')[0];
-    const sitemapPaths = [path.join(rootDir, 'dist', 'sitemap.xml')];
+    const sitemapPaths = [path.join(distDir, 'sitemap.xml')];
     for (const p of sitemapPaths) {
       if (fs.existsSync(p)) {
         let content = fs.readFileSync(p, 'utf8');

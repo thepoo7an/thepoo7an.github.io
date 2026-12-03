@@ -258,13 +258,26 @@ git commit -m "chore(media): auto-sync multi-platform releases"
 | 25 | اصلاح کامنت مخدوش `vite.config.ts`، حذف listener مرده `nav.scrolled`، `console.error` به‌جای catch خاموش در init فرم |
 | 26 | شفاف‌سازی لایسنس در README (کد MIT · محتوا و برند محفوظ) |
 
+### فاز ۲ — ابزار، محتوا و بین‌المللی‌سازی (۳ دسامبر ۲۰۲۶ — همین برنچ)
+
+| # | اصلاح |
+|---|-------|
+| 27 | **ESLint 10** (flat config + react-hooks) و **Prettier** اضافه و کل مخزن یک‌بار فرمت شد؛ `npm run lint` حالا واقعاً lint است |
+| 28 | **Vitest** با ۴۰ تست واحد (works، titleOverrides، analytics، content)؛ باگ واقعی `getBilingualDisplayTitle('Video #1234')` که عنوان placeholder را رد نمی‌کرد پیدا و رفع شد |
+| 29 | CI و Deploy هر دو مرحله Lint + Unit tests دارند |
+| 30 | **فونت وریبل وزیرمتن** (۱۱۱KB، وزن ۱۰۰–۹۰۰) جایگزین ۳ فایل استاتیک (۲۷۶KB) شد؛ وزن‌های ۵۰۰/۶۰۰ حالا واقعی‌اند؛ `@font-face` تکراری order.html حذف شد |
+| 31 | تایپ‌های جعلی React در `vite-env.d.ts` حذف و تایپ‌های واقعی React 19 فعال شد |
+| 32 | **`src/data/content.ts` به‌عنوان منبع واحد محتوا**: پلن‌ها/قیمت‌ها، کارت‌های تعرفه، خدمات، مراحل کار، FAQ سایت (۶) و FAQ سفارش (۵) + `buildStructuredData(lang)` |
+| 33 | `PricingSection`، `ServicesAndWorkflowSection` و `FaqAndFooterSection` از content.ts می‌خوانند؛ کامپوننت مرده `FAQ.tsx` حذف شد |
+| 34 | `prerender.js` در build، `priceMap`/FAQ/گزینه‌های `dist/order.html` را از content.ts تزریق می‌کند (دیگر drift قیمت بین index و order ممکن نیست) و JSON-LD (@graph + FAQPage) هر دو صفحه را از همان منبع می‌سازد |
+| 35 | **نسخه استاتیک انگلیسی `/en/`** با render(en)، تگ‌های meta/OG انگلیسی، canonical و JSON-LD انگلیسی + **hreflang** (fa/en/x-default) در هر دو صفحه + ورودی sitemap |
+| 36 | لینک‌های `./order.html` در SPA ریشه‌ای (`/order.html`) شدند تا از `/en/` هم درست کار کنند |
+| 37 | **Consent Mode v2 در `ga.js` و analytics.ts**: `analytics_storage` پیش‌فرض denied (پینگ cookieless)، احترام به DNT/GPC (gtag اصلاً لود نمی‌شود)، و `window.setAnalyticsConsent(true|false)` برای اعلام رضایت |
+
 ### باقی‌مانده برای بعد (طبق نقشه راه)
-- ESLint/Prettier + تست‌های واحد Vitest برای توابع داده
 - انتقال ویدیوها/تصاویر به CDN (`VITE_MEDIA_BASE_URL` آماده است)
-- نسخه استاتیک انگلیسی + hreflang
-- منبع واحد قیمت/FAQ برای index و order (رفع مونولیت ۸۶KB)
-- consent gate یا آنالیتیکس cookieless برای بازدیدکنندگان EU/UK
-- فونت وریبل وزیرمتن (وزن‌های ۵۰۰/۶۰۰ فعلاً synthesized)
+- بنر UI رضایت کوکی (API آماده است: `window.setAnalyticsConsent`)
+- شکستن مونولیت ۸۶KB `order.html` (داده‌اش حالا از content.ts تزریق می‌شود)
 - تنظیم توکن Graph API اینستاگرام برای sync واقعی آمار (اختیاری)
 
 > ⚠️ **نکته استقرار:** اصلاح بحرانی `[skip ci]` تنها پس از **مرج این برنچ به `main`** فعال می‌شود؛ بعد از آن، اولین اجرای sync (یا یک `workflow_dispatch` دستی روی Deploy) سایت زنده را با داده‌های تازه به‌روز می‌کند.

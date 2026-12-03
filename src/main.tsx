@@ -7,10 +7,12 @@ import './harmony.css';
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
+  // Match the prerendered language of this page ('en' for /en/, 'fa' otherwise)
+  const initialLang = document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'fa';
   const app = (
     <StrictMode>
       <ErrorBoundary>
-        <App />
+        <App initialLang={initialLang} />
       </ErrorBoundary>
     </StrictMode>
   );

@@ -1,6 +1,6 @@
 import { ChevronDown, Send, Camera, Clock } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { FAQS } from '../FAQ';
+import { SITE_FAQS } from '../../data/content';
 import { trackContactClick } from '../../utils/analytics';
 
 export interface FaqAndFooterSectionProps {
@@ -47,7 +47,7 @@ export function FaqAndFooterSection({
         </div>
 
         <div className="lg:col-span-8 border-y border-border divide-y divide-border">
-          {FAQS.map((faq) => {
+          {SITE_FAQS.map((faq) => {
             const isOpen = openFaqId === faq.id;
             return (
               <div key={faq.id}>
@@ -104,7 +104,7 @@ export function FaqAndFooterSection({
 
           <div className="flex flex-wrap items-center gap-3 shrink-0 w-full md:w-auto">
             <a
-              href={isEn ? './order.html?lang=en' : './order.html'}
+              href={isEn ? '/order.html?lang=en' : '/order.html'}
               onClick={() => trackContactClick('order_page')}
               className="font-semibold rounded-xl bg-primary text-primary-foreground px-6 min-h-[48px] inline-flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all text-sm w-full sm:w-auto whitespace-nowrap"
             >
