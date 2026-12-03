@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # needed to dispatch the Deploy workflow after a feed commit
 
 jobs:
   sync-socials:
@@ -43,6 +44,8 @@ jobs:
         run: node scripts/fetch-instagram.js
 
       - name: Commit and push changes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -50,11 +53,14 @@ jobs:
           if ! git diff --staged --quiet; then
             echo "Changes detected in media feeds. Validating JSON integrity..."
             node -e "const fs = require('fs'); JSON.parse(fs.readFileSync('src/data/latest-youtube.json')); JSON.parse(fs.readFileSync('src/data/tiktok.json')); JSON.parse(fs.readFileSync('src/data/instagram.json'));"
-            # NOTE: no [skip ci] here — the deploy workflow MUST run so the live
-            # GitHub Pages site actually receives the refreshed feeds and covers.
             git commit -m "chore(media): auto-sync multi-platform releases"
             git pull --rebase origin main
             git push
+            # Pushes made with the default GITHUB_TOKEN do NOT trigger `on: push`
+            # workflows (GitHub's recursion guard), so dispatch Deploy explicitly —
+            # workflow_dispatch is exempt from that restriction.
+            echo "Dispatching Deploy workflow so the live site picks up the new feeds..."
+            gh workflow run deploy.yml --ref main
           else
             echo "No new media updates detected. Already up to date."
           fi

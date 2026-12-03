@@ -274,9 +274,16 @@ git commit -m "chore(media): auto-sync multi-platform releases"
 | 36 | لینک‌های `./order.html` در SPA ریشه‌ای (`/order.html`) شدند تا از `/en/` هم درست کار کنند |
 | 37 | **Consent Mode v2 در `ga.js` و analytics.ts**: `analytics_storage` پیش‌فرض denied (پینگ cookieless)، احترام به DNT/GPC (gtag اصلاً لود نمی‌شود)، و `window.setAnalyticsConsent(true|false)` برای اعلام رضایت |
 
+### فاز ۳ — بنر رضایت و رفع نهایی زنجیره استقرار (۳ دسامبر ۲۰۲۶ — همین برنچ)
+
+| # | اصلاح |
+|---|-------|
+| 38 | **بنر رضایت کوکی دوزبانه** (`public/consent.js`) روی هر ۴ صفحه (`/`، `/en/`، order، 404): فقط بدون انتخاب قبلی و بدون سیگنال DNT/GPC نمایش داده می‌شود؛ در موبایل بالاتر از تب‌بار SPA می‌نشیند؛ تست اسموک جدید پوشش می‌دهد |
+| 39 | **رفع واقعی زنجیره sync→deploy**: push با `GITHUB_TOKEN` پیش‌فرض ورک‌فلوی `on: push` را فعال نمی‌کند (محافظ ضدحلقه GitHub)، پس حذف `[skip ci]` به‌تنهایی کافی نبود؛ حالا `update-youtube.yml` بعد از کامیت فید، Deploy را صریحاً با `gh workflow run` dispatch می‌کند (workflow_dispatch از آن محدودیت مستثنی است) |
+| 40 | تست `works.test.ts` برای کاورهای تیک‌تاک به invariant واقعی اصلاح شد: کاور محلی مجاز است ولی باید متعلق به همان ویدیو باشد (sync خودکارِ بعد از مرج، هر ۲۶ کاور را محلی و پایدار کرد) |
+
 ### باقی‌مانده برای بعد (طبق نقشه راه)
 - انتقال ویدیوها/تصاویر به CDN (`VITE_MEDIA_BASE_URL` آماده است)
-- بنر UI رضایت کوکی (API آماده است: `window.setAnalyticsConsent`)
 - شکستن مونولیت ۸۶KB `order.html` (داده‌اش حالا از content.ts تزریق می‌شود)
 - تنظیم توکن Graph API اینستاگرام برای sync واقعی آمار (اختیاری)
 
