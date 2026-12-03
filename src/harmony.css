@@ -26,14 +26,15 @@
   --shadow-lg: 0 20px 48px -8px rgba(0, 0, 0, 0.65);
 
   /* Brand Channel Tokens */
-  --brand-telegram: #229ed9;
+  /* Darkened from #229ed9 so white button labels reach >=4.5:1 (WCAG AA) */
+  --brand-telegram: #187aab;
   --brand-instagram-from: #833ab4;
   --brand-instagram-via: #fd1d1d;
   --brand-instagram-to: #fcb045;
 }
 
-html[data-theme="light"],
-[data-appearance="light"] {
+html[data-theme='light'],
+[data-appearance='light'] {
   --shadow-sm: 0 1px 2px 0 rgba(9, 9, 11, 0.05);
   --shadow-md: 0 8px 24px -4px rgba(9, 9, 11, 0.08);
   --shadow-lg: 0 20px 48px -8px rgba(9, 9, 11, 0.12);
@@ -60,10 +61,13 @@ html[data-theme="light"],
 }
 
 .bg-instagram-gradient {
-  background-image: linear-gradient(
-    to right,
-    var(--brand-instagram-from),
-    var(--brand-instagram-via),
-    var(--brand-instagram-to)
-  );
+  /* 40% darkening layer keeps white labels >=4.5:1 even on the orange stop */
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+    linear-gradient(
+      to right,
+      var(--brand-instagram-from),
+      var(--brand-instagram-via),
+      var(--brand-instagram-to)
+    );
 }

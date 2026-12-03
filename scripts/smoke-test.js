@@ -76,10 +76,15 @@ if (!/<h2\b[^>]*>/.test(portfolioSectionHtml) || !/<article\b/.test(portfolioSec
   console.error('❌ FAIL: #portfolio section rendered without visible heading or portfolio cards');
   process.exit(1);
 }
-console.log('✅ PASS: #portfolio section exists, is visible (non-hidden with heading & items), and preserves #work anchor');
+console.log(
+  '✅ PASS: #portfolio section exists, is visible (non-hidden with heading & items), and preserves #work anchor'
+);
 
 // Test 3: Ensure no fake aggregateRating in JSON-LD (Anti-spam schema check)
-if (htmlContent.includes('"@type": "AggregateRating"') || htmlContent.includes('"aggregateRating"')) {
+if (
+  htmlContent.includes('"@type": "AggregateRating"') ||
+  htmlContent.includes('"aggregateRating"')
+) {
   console.error('❌ FAIL: dist/index.html contains unverified aggregateRating schema!');
   process.exit(1);
 }
@@ -96,7 +101,9 @@ console.log('✅ PASS: Standalone order form dist/order.html confirmed');
 // Test 5: Check critical portfolio asset existence & 3-platform highlights
 const reelAssetPath = path.join(distDir, 'images', 'portfolio', 'instagram', 'DbgAe6cNsdr.webp');
 if (!fs.existsSync(reelAssetPath)) {
-  console.warn('⚠️ WARNING: dist/images/portfolio/instagram/DbgAe6cNsdr.webp not found, checking fallback...');
+  console.warn(
+    '⚠️ WARNING: dist/images/portfolio/instagram/DbgAe6cNsdr.webp not found, checking fallback...'
+  );
 } else {
   console.log('✅ PASS: Authentic 9:16 Instagram Reel asset confirmed');
 }
@@ -139,21 +146,31 @@ if (orderHtmlContent.includes('۴۹۰٬۰۰۰')) {
 }
 const notFoundPath = path.join(distDir, '404.html');
 const notFoundContent = fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath, 'utf8') : '';
-if (!htmlContent.includes('content="#050506"') || !orderHtmlContent.includes('content="#050506"') || !notFoundContent.includes('content="#050506"')) {
-  console.error('❌ FAIL: meta[name="theme-color"] default #050506 missing in dist HTML (index/order/404)');
+if (
+  !htmlContent.includes('content="#050506"') ||
+  !orderHtmlContent.includes('content="#050506"') ||
+  !notFoundContent.includes('content="#050506"')
+) {
+  console.error(
+    '❌ FAIL: meta[name="theme-color"] default #050506 missing in dist HTML (index/order/404)'
+  );
   process.exit(1);
 }
 const manifestPath = path.join(distDir, 'manifest.webmanifest');
 const manifestContent = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath, 'utf8') : '';
 if (!manifestContent.includes('#050506')) {
-  console.error('❌ FAIL: dist/manifest.webmanifest missing Obsidian #050506 theme/background color');
+  console.error(
+    '❌ FAIL: dist/manifest.webmanifest missing Obsidian #050506 theme/background color'
+  );
   process.exit(1);
 }
 if (/font-size:\s*(?:10\.5|11|11\.5)px/i.test(orderHtmlContent)) {
   console.error('❌ FAIL: dist/order.html still contains sub-12px CSS font-size rules');
   process.exit(1);
 }
-console.log('✅ PASS: Pricing schema sync, service CTAs, owner integrity, theme-color & >=12px order typography verified');
+console.log(
+  '✅ PASS: Pricing schema sync, service CTAs, owner integrity, theme-color & >=12px order typography verified'
+);
 
 // Test 7: Verify local MP4 portfolio videos exist and have faststart (moov before mdat)
 const videosDir = path.join(distDir, 'videos', 'portfolio');
@@ -181,11 +198,15 @@ for (const file of mp4Files) {
     pos += size;
   }
   if (moovPos === -1 || mdatPos === -1 || moovPos > mdatPos) {
-    console.error(`❌ FAIL: MP4 "${file}" is not faststart-ready (moov=${moovPos}, mdat=${mdatPos})`);
+    console.error(
+      `❌ FAIL: MP4 "${file}" is not faststart-ready (moov=${moovPos}, mdat=${mdatPos})`
+    );
     process.exit(1);
   }
 }
-console.log(`✅ PASS: All ${mp4Files.length} local MP4 portfolio videos verified with faststart (moov before mdat)`);
+console.log(
+  `✅ PASS: All ${mp4Files.length} local MP4 portfolio videos verified with faststart (moov before mdat)`
+);
 
 // Test 8: Verify TikTok feed JSON ownership integrity
 for (const relPath of ['src/data/tiktok.json', 'public/data/tiktok.json']) {
@@ -195,16 +216,59 @@ for (const relPath of ['src/data/tiktok.json', 'public/data/tiktok.json']) {
     process.exit(1);
   }
   const parsed = JSON.parse(fs.readFileSync(tiktokJsonPath, 'utf8'));
-  const candidates = [parsed.latestVideo, parsed.mostViewedVideo, ...(parsed.videos || [])].filter(Boolean);
+  const candidates = [parsed.latestVideo, parsed.mostViewedVideo, ...(parsed.videos || [])].filter(
+    Boolean
+  );
   for (const item of candidates) {
     const owner = String(item.authorName || '').toLowerCase();
     const url = String(item.url || '');
     if (owner !== 'thepoo7an' || !url.includes('/@thepoo7an/video/')) {
-      console.error(`❌ FAIL: Non-owner TikTok entry (${item.id}, author="${item.authorName}") found in ${relPath}`);
+      console.error(
+        `❌ FAIL: Non-owner TikTok entry (${item.id}, author="${item.authorName}") found in ${relPath}`
+      );
       process.exit(1);
     }
   }
 }
 console.log('✅ PASS: TikTok data feeds verified for strict @thepoo7an ownership');
+
+// Test 9: Static TikTok portfolio covers must match their video ids
+const worksSource = fs.readFileSync(path.join(rootDir, 'src', 'data', 'works.ts'), 'utf8');
+const tiktokEntryRegex = /id: 'tiktok-(\d+)'[\s\S]*?primarySrc: '([^']*)'/g;
+let coverMismatch = 0;
+for (const match of worksSource.matchAll(tiktokEntryRegex)) {
+  const [, videoId, primarySrc] = match;
+  if (!primarySrc || !primarySrc.includes('/tiktok/')) continue; // feed-resolved covers are fine
+  const baseName = path.parse(primarySrc).name;
+  if (baseName !== videoId) {
+    console.error(`❌ FAIL: Static TikTok item ${videoId} uses mismatched cover "${baseName}"`);
+    coverMismatch++;
+  }
+}
+if (coverMismatch > 0) process.exit(1);
+console.log('✅ PASS: Static TikTok covers match their video ids (no cross-video covers)');
+
+// Test 10: Shared GA loader — single source of truth, no hardcoded gtag in static pages
+const gaLoaderPath = path.join(distDir, 'ga.js');
+if (!fs.existsSync(gaLoaderPath)) {
+  console.error('❌ FAIL: dist/ga.js (shared GA4 loader) missing');
+  process.exit(1);
+}
+const orderHtmlForGa = fs.readFileSync(orderHtmlPath, 'utf8');
+const notFoundForGa = fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath, 'utf8') : '';
+for (const [label, content] of [
+  ['order.html', orderHtmlForGa],
+  ['404.html', notFoundForGa],
+]) {
+  if (!content.includes('ga.js')) {
+    console.error(`❌ FAIL: dist/${label} does not reference the shared ga.js loader`);
+    process.exit(1);
+  }
+  if (content.includes('googletagmanager.com/gtag/js?id=')) {
+    console.error(`❌ FAIL: dist/${label} contains a hardcoded gtag script (use ga.js instead)`);
+    process.exit(1);
+  }
+}
+console.log('✅ PASS: Shared GA loader present; static pages free of hardcoded gtag snippets');
 
 console.log('🎉 All Smoke Tests Passed Successfully!');

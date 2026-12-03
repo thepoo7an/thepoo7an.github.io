@@ -1,6 +1,6 @@
 /**
  * Google Analytics 4 (gtag.js) Integration
- * 
+ *
  * Supports dynamic initialization via VITE_GA_MEASUREMENT_ID,
  * pageview tracking for single-page hash navigation,
  * and key interaction events (Order, Instagram, Telegram, Portfolio preview).
@@ -23,28 +23,60 @@ export const getMeasurementId = (): string => {
     return window.GA_MEASUREMENT_ID.trim();
   }
   if (typeof document !== 'undefined') {
-    const metaTag = document.querySelector('meta[name="ga-measurement-id"]')?.getAttribute('content')?.trim();
+    const metaTag = document
+      .querySelector('meta[name="ga-measurement-id"]')
+      ?.getAttribute('content')
+      ?.trim();
     if (metaTag) return metaTag;
   }
-  return 'G-DR4R3304S3';
+  // No hardcoded ID here: the default property lives in public/ga.js so there
+  // is exactly one source of truth (see README — GA4 Setup).
+  return '';
+};
+
+/** True when the browser sends a Do Not Track / Global Privacy Control signal. */
+const hasPrivacySignal = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  const win = window as Window & { doNotTrack?: string };
+  return nav.doNotTrack === '1' || win.doNotTrack === '1' || Boolean(nav.globalPrivacyControl);
 };
 
 export const initAnalytics = (): void => {
   if (typeof window === 'undefined' || isInitialized) return;
 
+  // Respect browser-level privacy signals entirely (mirrors public/ga.js).
+  if (hasPrivacySignal()) {
+    isInitialized = true;
+    return;
+  }
+
   const measurementId = getMeasurementId();
 
   // Always ensure dataLayer and gtag are safely declared
   window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function (...args: unknown[]) {
-    window.dataLayer?.push(args);
-  };
+  window.gtag =
+    window.gtag ||
+    function (...args: unknown[]) {
+      window.dataLayer?.push(args);
+    };
 
   if (!measurementId) {
+    // No build-time override — load the shared default loader (public/ga.js).
+    // It is a no-op when its DEFAULT_ID is empty, so analytics can be fully
+    // disabled from a single place.
     isInitialized = true;
+    if (!document.querySelector('script[data-ga-default]')) {
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `${base}/ga.js`;
+      script.setAttribute('data-ga-default', 'true');
+      document.head.appendChild(script);
+    }
     if (import.meta.env.DEV) {
       console.info(
-        '[Analytics] Google Analytics is ready. Set VITE_GA_MEASUREMENT_ID in .env or via GitHub Actions secret to activate live reporting.'
+        '[Analytics] Using default GA loader (public/ga.js). Set VITE_GA_MEASUREMENT_ID to override, or empty DEFAULT_ID in ga.js to disable.'
       );
     }
     return;
@@ -58,10 +90,24 @@ export const initAnalytics = (): void => {
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
     document.head.appendChild(script);
 
+    // Consent Mode v2 defaults — analytics cookies stay denied until the
+    // visitor opts in via window.setAnalyticsConsent(true) (see public/ga.js).
+    let storedConsent: string | null = null;
+    try {
+      storedConsent = localStorage.getItem('analytics_consent');
+    } catch {
+      // storage unavailable
+    }
+    window.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: storedConsent === 'granted' ? 'granted' : 'denied',
+    });
+
     window.gtag('js', new Date());
     window.gtag('config', measurementId, {
       send_page_view: true,
-      anonymize_ip: true,
     });
   }
 
@@ -128,7 +174,11 @@ export const trackSafeZoneToggled = (enabled: boolean, workId?: string): void =>
   });
 };
 
-export const trackPackageEstimated = (planId: string, durationChoice: string, assetsChoice: string): void => {
+export const trackPackageEstimated = (
+  planId: string,
+  durationChoice: string,
+  assetsChoice: string
+): void => {
   trackEvent('package_estimated', {
     plan_id: planId,
     duration_choice: durationChoice,

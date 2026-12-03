@@ -1,15 +1,8 @@
 <!doctype html>
 <html lang="fa" dir="rtl" data-theme="dark">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DR4R3304S3"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-DR4R3304S3');
-</script>
+<!-- GA4: shared default loader (single source of truth: public/ga.js) -->
+<script src="./ga.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ثبت سفارش | thepoo7an</title>
@@ -30,14 +23,13 @@
 <meta name="twitter:description" content="فرم ثبت سفارش تایپوگرافی موزیک، لیریک ویدیو و ادیت سینمایی — پویان کریمی (@thepoo7an)">
 <meta name="twitter:image" content="https://thepoo7an.github.io/images/hero/logo.png">
 <meta name="twitter:image:alt" content="ثبت سفارش | thepoo7an">
-<!-- Google Analytics 4 (GA4): Set your measurement ID below -->
-<meta name="ga-measurement-id" content="G-DR4R3304S3">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./icons/icon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/Vazirmatn-Variable.woff2">
 <link rel="preload" as="style" href="./fonts/fonts.css">
 <link rel="stylesheet" href="./fonts/fonts.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="./fonts/fonts.css"></noscript>
@@ -65,34 +57,6 @@
 </script>
 
 <style>
-/* Typography Definition - Local Self-Hosted Fonts */
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: local('Vazirmatn'), local('Vazirmatn-Regular'),
-       url('./fonts/Vazirmatn-Regular.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: local('Vazirmatn Bold'), local('Vazirmatn-Bold'),
-       url('./fonts/Vazirmatn-Bold.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Vazirmatn';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: local('Vazirmatn ExtraBold'), local('Vazirmatn-ExtraBold'),
-       url('./fonts/Vazirmatn-ExtraBold.woff2') format('woff2');
-}
-
 /* ============ THEPOO7AN 2026 Obsidian Editorial System — Order Form ============ */
 :root{
   --fa:'Vazirmatn',Tahoma,sans-serif;
@@ -565,7 +529,7 @@ html {
           </div>
         </div>
         <p class="estimate-hint" id="estimateHint">
-          با زدن دکمه تلگرام، متن کامل سفارش شما در کلیپ‌بورد کپی شده و مستقیماً چت اختصاصی <span class="ltr">t.me/thepoo7an</span> با متن آماده باز می‌شود.
+          با زدن دکمه تلگرام، متن کامل سفارش در کلیپ‌بورد کپی می‌شود و چت <span class="ltr">t.me/thepoo7an</span> باز می‌شود؛ کافی است متن را Paste و ارسال کنید.
         </p>
       </div>
 
@@ -582,7 +546,7 @@ html {
         </div>
         <p class="submit-note" id="submitNote">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-          <span id="submitNoteText">بریف پروژه به طور خودکار به آیدی تلگرام <b class="ltr">@thepoo7an</b> هدایت می‌شود؛ در صورت تمایل می‌توانید از دایرکت اینستاگرام نیز استفاده کنید.</span>
+          <span id="submitNoteText">بریف پروژه در کلیپ‌بورد کپی می‌شود و چت تلگرام <b class="ltr">@thepoo7an</b> باز می‌شود؛ متن را Paste و ارسال کنید. دایرکت اینستاگرام هم پشتیبانی می‌شود.</span>
         </p>
 
         <div class="ig-paste-notice" id="igPasteNotice" role="status" aria-live="polite">
@@ -762,10 +726,10 @@ html {
       routeHtml: '<span>هدایت مستقیم به تلگرام: <b>t.me/thepoo7an</b></span>',
       estLblService: 'سرویس انتخابی:',
       estLblPrice: 'شروع تعرفه مصوب:',
-      estHintHtml: 'با زدن دکمه تلگرام، متن کامل سفارش شما در کلیپ‌بورد کپی شده و مستقیماً چت اختصاصی <span class="ltr">t.me/thepoo7an</span> با متن آماده باز می‌شود.',
+      estHintHtml: 'با زدن دکمه تلگرام، متن کامل سفارش در کلیپ‌بورد کپی می‌شود و چت <span class="ltr">t.me/thepoo7an</span> باز می‌شود؛ کافی است متن را Paste و ارسال کنید.',
       submitTg: 'ارسال مستقیم به تلگرام (@thepoo7an)',
       submitIg: 'ارسال در دایرکت اینستاگرام',
-      submitNoteHtml: 'بریف پروژه به طور خودکار به آیدی تلگرام <b class="ltr">@thepoo7an</b> هدایت می‌شود؛ در صورت تمایل می‌توانید از دایرکت اینستاگرام نیز استفاده کنید.',
+      submitNoteHtml: 'بریف پروژه در کلیپ‌بورد کپی می‌شود و چت تلگرام <b class="ltr">@thepoo7an</b> باز می‌شود؛ متن را Paste و ارسال کنید. دایرکت اینستاگرام هم پشتیبانی می‌شود.',
       igCopyAgain: 'کپی مجدد متن سفارش',
       igOpenLink: 'باز کردن دایرکت اینستاگرام',
       igPasteDescHtml: 'اینستاگرام متن پیش‌فرض را به‌صورت خودکار در کادر چت قرار نمی‌دهد؛ پس از باز شدن دایرکت <b class="ltr">@thepoo7an</b>، کافی است متن را Paste (جای‌گذاری) و ارسال کنید.',
@@ -840,10 +804,10 @@ html {
       routeHtml: '<span>Direct Telegram Route: <b>t.me/thepoo7an</b></span>',
       estLblService: 'Selected Package:',
       estLblPrice: 'Starting Base Rate:',
-      estHintHtml: 'Clicking Telegram copies your full brief and opens <span class="ltr">t.me/thepoo7an</span> directly with your message pre-filled.',
+      estHintHtml: 'Clicking Telegram copies your full brief and opens <span class="ltr">t.me/thepoo7an</span> — just paste it into the chat and send.',
       submitTg: 'Send Direct on Telegram (@thepoo7an)',
       submitIg: 'Send via Instagram DM',
-      submitNoteHtml: 'Your project brief automatically opens <b class="ltr">@thepoo7an</b> on Telegram; Instagram DM is also supported.',
+      submitNoteHtml: 'Your brief is copied and the <b class="ltr">@thepoo7an</b> Telegram chat opens — paste and send. Instagram DM is also supported.',
       igCopyAgain: 'Copy Brief Again',
       igOpenLink: 'Open Instagram DM',
       igPasteDescHtml: 'Instagram does not pre-fill DM messages automatically. After <b class="ltr">@thepoo7an</b> opens, simply paste your copied brief and send.',
@@ -961,8 +925,19 @@ html {
     setText('submitIgText', t.submitIg);
     setHtml('submitNoteText', t.submitNoteHtml);
     setText('igCopyAgainBtn', t.igCopyAgain);
-    setText('igOpenLink', t.igOpenLink);
-    setHtml('igPasteDesc', t.igPasteDescHtml);
+    var openLinkEl = document.getElementById('igOpenLink');
+    var pasteNoticeEl = document.getElementById('igPasteNotice');
+    var noticeIsTg = openLinkEl && openLinkEl.href.indexOf('t.me') !== -1 &&
+      pasteNoticeEl && pasteNoticeEl.classList.contains('visible');
+    if (noticeIsTg) {
+      openLinkEl.textContent = currentLang === 'en' ? 'Open Telegram chat' : 'باز کردن چت تلگرام';
+      setHtml('igPasteDesc', currentLang === 'en'
+        ? 'Telegram does not auto-fill the message box. After the <b class="ltr">@thepoo7an</b> chat opens, paste your copied brief and send.'
+        : 'تلگرام کادر پیام را خودکار پر نمی‌کند؛ پس از باز شدن چت <b class="ltr">@thepoo7an</b>، متن کپی‌شده را Paste و ارسال کنید.');
+    } else {
+      setText('igOpenLink', t.igOpenLink);
+      setHtml('igPasteDesc', t.igPasteDescHtml);
+    }
 
     setHtml('orderFaqEyebrow', t.faqEyebrow);
     setText('orderFaqTitle', t.faqTitle);
@@ -1263,11 +1238,7 @@ html {
       timeSelect.addEventListener('change', updateOrderEstimate);
     }
     applyOrderLanguage(currentLang);
-  } catch(e) {}
-
-  /* Nav scroll */
-  var navEl = document.getElementById('nav');
-  window.addEventListener('scroll', function(){ navEl.classList.toggle('scrolled', window.scrollY > 10); }, {passive:true});
+  } catch(e) { console.error('Order form init failed:', e); }
 
   /* Reveal */
   var rvEls = document.querySelectorAll('.rv');
@@ -1433,16 +1404,31 @@ html {
       return;
     }
 
+    // Translate Persian <option> values for the English brief so EN clients
+    // never send a mixed-language message.
+    var TYPE_EN = {
+      'تایپوگرافی لیریک موزیک (۱۵ الی ۲۰ ثانیه)': 'Music Lyric Typography (15–20s)',
+      'ادیت ویدیو + تایپوگرافی لیریک': 'Video Edit + Lyric Typography',
+      'پکیج ماهانه (۴ ریلز در ماه)': 'Monthly Package (4 Reels / Month)',
+      'طراحی کاور موزیک': 'Music Cover Artwork (3000×3000)',
+      'پروژه ویژه / سفارشی': 'Custom / Special Project'
+    };
+    var TIME_EN = {
+      'عادی (معمولاً همان روز برای لیریک / ۲ تا ۳ روز برای ادیت کامل)': 'Standard (Same-day Lyric / 2–3 days Full Edit)',
+      'فوری اکسپرس (زیر ۱۲ ساعت / شروع آنی، +۵۰٪)': 'Express Priority (Under 12h, +50%)',
+      'منعطف': 'Flexible'
+    };
+
     var msg = isEn
       ? 'Hello Pooyan ✦ New Project Brief:\n\n'
         + '👤 Name / Artist: ' + name + '\n'
         + '📮 Handle: ' + contact + '\n'
-        + '🎬 Package: ' + type + '\n'
+        + '🎬 Package: ' + (TYPE_EN[type] || type) + '\n'
         + (window.selectedStyleDirection ? '🎨 Visual Style: ' + window.selectedStyleDirection + '\n' : '')
         + (track ? '🎵 Track / Project: ' + track + '\n' : '')
         + (lyrics ? '📝 Lyrics:\n' + lyrics + '\n\n' : '')
         + '💡 Concept & Notes:\n' + desc + '\n'
-        + '⏱ Timeline: ' + time + '\n'
+        + '⏱ Timeline: ' + (TIME_EN[time] || time) + '\n'
         + (ref ? '🔗 Reference:\n' + ref + '\n' : '')
         + '\n— Sent via thepoo7an.github.io'
       : 'سلام پویان ✦ ثبت سفارش پروژه جدید:\n\n'
@@ -1497,22 +1483,45 @@ html {
       }
 
       if (targetPlatform === 'tg') {
-        if (igPasteNoticeEl) igPasteNoticeEl.classList.remove('visible');
+        // Telegram deep links do NOT pre-fill a user chat. The brief travels
+        // via the clipboard; show the same paste guidance as Instagram.
+        if (igPasteNoticeEl) {
+          igPasteNoticeEl.classList.add('visible');
+          var tgOpenLinkEl = document.getElementById('igOpenLink');
+          if (tgOpenLinkEl) {
+            tgOpenLinkEl.href = 'https://t.me/thepoo7an';
+            tgOpenLinkEl.textContent = isEn ? 'Open Telegram chat' : 'باز کردن چت تلگرام';
+          }
+          var tgDescEl = document.getElementById('igPasteDesc');
+          if (tgDescEl) {
+            tgDescEl.innerHTML = isEn
+              ? 'Telegram does not auto-fill the message box. After the <b class="ltr">@thepoo7an</b> chat opens, paste your copied brief and send.'
+              : 'تلگرام کادر پیام را خودکار پر نمی‌کند؛ پس از باز شدن چت <b class="ltr">@thepoo7an</b>، متن کپی‌شده را Paste و ارسال کنید.';
+          }
+        }
+        if (igPasteTitleEl) {
+          igPasteTitleEl.textContent = isEn
+            ? (copied ? 'Brief copied — paste inside the Telegram chat' : 'Copy your brief below and paste in the Telegram chat')
+            : (copied ? 'متن سفارش کپی شد — در چت تلگرام Paste کنید' : 'متن سفارش را کپی و در چت تلگرام Paste کنید');
+        }
         showToast(
           isEn
-            ? (copied ? 'Brief copied; opening Telegram @thepoo7an…' : 'Opening Telegram @thepoo7an…')
-            : (copied ? 'متن سفارش کپی شد؛ در حال باز کردن تلگرام @thepoo7an…' : 'در حال باز کردن تلگرام…')
+            ? (copied ? 'Brief copied; opening Telegram — paste & send.' : 'Opening Telegram — copy the brief below, then paste & send.')
+            : (copied ? 'متن سفارش کپی شد؛ در چت تلگرام Paste و ارسال کنید.' : 'در حال باز کردن تلگرام؛ متن را از دکمه کپی زیر فرم بردارید.')
         );
-        var encodedMsg = encodeURIComponent(msg);
-        var tgWebUrl = 'https://t.me/thepoo7an?text=' + encodedMsg;
-        var tgAppUrl = 'tg://resolve?domain=thepoo7an&text=' + encodedMsg;
+        var tgWebUrl = 'https://t.me/thepoo7an';
+        var tgAppUrl = 'tg://resolve?domain=thepoo7an';
 
         var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         if (isMobile) {
+          // Fall back to the web chat only if the native app never took over.
+          var fallbackTimer = setTimeout(function() {
+            if (!document.hidden) window.location.href = tgWebUrl;
+          }, 1200);
+          document.addEventListener('visibilitychange', function() {
+            if (document.hidden) clearTimeout(fallbackTimer);
+          }, { once: true });
           window.location.href = tgAppUrl;
-          setTimeout(function() {
-            window.location.href = tgWebUrl;
-          }, 850);
         } else {
           if (!openExternalSafe(tgWebUrl)) {
             window.location.href = tgWebUrl;
@@ -1521,6 +1530,13 @@ html {
       } else {
         if (igPasteNoticeEl) {
           igPasteNoticeEl.classList.add('visible');
+          var igOpenLinkEl = document.getElementById('igOpenLink');
+          if (igOpenLinkEl) {
+            igOpenLinkEl.href = 'https://ig.me/m/thepoo7an';
+            igOpenLinkEl.textContent = isEn ? 'Open Instagram DM' : 'باز کردن دایرکت اینستاگرام';
+          }
+          var igDescEl = document.getElementById('igPasteDesc');
+          if (igDescEl) igDescEl.innerHTML = I18N[currentLang].igPasteDescHtml;
         }
         if (igPasteTitleEl) {
           igPasteTitleEl.textContent = isEn

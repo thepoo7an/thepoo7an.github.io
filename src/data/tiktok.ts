@@ -49,19 +49,24 @@ export const INITIAL_TIKTOK_DATA: TikTokData = initialTikTokData as TikTokData;
 export async function fetchLiveTikTokData(): Promise<TikTokData | null> {
   try {
     const base = import.meta.env.BASE_URL || '/';
-    const jsonPath = `${base.replace(/\/$/, '')}/data/tiktok.json?t=${Date.now()}`;
-    const localRes = await fetch(jsonPath, { cache: 'no-store' });
+    const jsonPath = `${base.replace(/\/$/, '')}/data/tiktok.json`;
+    const localRes = await fetch(jsonPath, { cache: 'no-cache' });
     if (localRes.ok) {
       const data = (await localRes.json()) as TikTokData;
       if (data && data.username?.toLowerCase() === 'thepoo7an') {
         const isOwner = (v?: TikTokVideo) =>
           Boolean(v && (!v.authorName || v.authorName.toLowerCase() === 'thepoo7an'));
-        return {
-          ...data,
-          latestVideo: isOwner(data.latestVideo) ? data.latestVideo : undefined,
-          mostViewedVideo: isOwner(data.mostViewedVideo) ? data.mostViewedVideo : undefined,
-          videos: Array.isArray(data.videos) ? data.videos.filter((v) => isOwner(v)) : undefined,
-        };
+        const videos = Array.isArray(data.videos)
+          ? data.videos.filter((v) => isOwner(v))
+          : undefined;
+        const latestVideo = isOwner(data.latestVideo) ? data.latestVideo : undefined;
+        const mostViewedVideo = isOwner(data.mostViewedVideo) ? data.mostViewedVideo : undefined;
+        // A feed with zero usable owner videos must not replace the bundled
+        // baseline (empty pools downstream would render broken highlights).
+        if (!latestVideo && !mostViewedVideo && (!videos || videos.length === 0)) {
+          return null;
+        }
+        return { ...data, latestVideo, mostViewedVideo, videos };
       }
     }
   } catch {

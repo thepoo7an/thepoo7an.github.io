@@ -37,11 +37,29 @@ const KNOWN_VIDEO_IDS = [
   '7538707506441342263',
 ];
 
+// Static portfolio items curated in src/data/works.ts — always cache local
+// covers for these so curated cards never depend on expiring CDN URLs.
+const STATIC_PORTFOLIO_IDS = [
+  '7705018203021315341',
+  '7699913496716152078',
+  '7677497326079970573',
+  '7549569804462476558',
+  '7601941689380408590',
+  '7657172874528328973',
+  '7649831737417157902',
+  '7648725433076223245',
+  '7649444431690517773',
+  '7541129421323783479',
+];
+
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
 function normalizeTikTokHandle(handle) {
-  return String(handle || '').replace(/^@+/, '').trim().toLowerCase();
+  return String(handle || '')
+    .replace(/^@+/, '')
+    .trim()
+    .toLowerCase();
 }
 
 function extractHandleFromTikTokUrl(rawUrl) {
@@ -154,12 +172,17 @@ async function fetchVideoDetail(id, existingVideo) {
     const hasMetadata = Boolean(
       existingVideo.createTime > 0 || existingVideo.thumbnailUrl || existingVideo.localThumbnailUrl
     );
-    if (isVerifiedOwnerHandle(cachedOwner) && isVerifiedOwnerHandle(cachedUrlOwner) && hasMetadata) {
+    if (
+      isVerifiedOwnerHandle(cachedOwner) &&
+      isVerifiedOwnerHandle(cachedUrlOwner) &&
+      hasMetadata
+    ) {
       authorName = cachedOwner;
     }
   }
 
-  const publishedAt = createTime > 0 ? new Date(createTime * 1000).toISOString() : existingVideo?.publishedAt;
+  const publishedAt =
+    createTime > 0 ? new Date(createTime * 1000).toISOString() : existingVideo?.publishedAt;
 
   return {
     id,
@@ -179,7 +202,10 @@ function isAcceptedOwnerVideo(v) {
   if (!v) return false;
   const isOwner = isVerifiedOwnerHandle(v.authorName);
   const isEmptyPlaceholder =
-    /^Video #\d+$/i.test(v.title || '') && !v.thumbnailUrl && !v.localThumbnailUrl && !(v.createTime > 0);
+    /^Video #\d+$/i.test(v.title || '') &&
+    !v.thumbnailUrl &&
+    !v.localThumbnailUrl &&
+    !(v.createTime > 0);
   return isOwner && !isEmptyPlaceholder;
 }
 
@@ -207,10 +233,13 @@ async function fetchTikTokVideos() {
   // Attempt lightweight search discovery restricted strictly to @thepoo7an video URLs
   try {
     const searchQuery = `site:tiktok.com/@${USERNAME}/video`;
-    const res = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`, {
-      headers: { 'User-Agent': BROWSER_UA },
-      signal: AbortSignal.timeout(5000),
-    });
+    const res = await fetch(
+      `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`,
+      {
+        headers: { 'User-Agent': BROWSER_UA },
+        signal: AbortSignal.timeout(5000),
+      }
+    );
     if (res.ok) {
       const text = await res.text();
       for (const id of extractOwnerVideoIdsFromSearchHtml(text)) {
@@ -227,14 +256,14 @@ async function fetchTikTokVideos() {
 
   for (let i = 0; i < ids.length; i += BATCH_SIZE) {
     const chunk = ids.slice(i, i + BATCH_SIZE);
-    const results = await Promise.all(
-      chunk.map((id) => fetchVideoDetail(id, existingMap.get(id)))
-    );
+    const results = await Promise.all(chunk.map((id) => fetchVideoDetail(id, existingMap.get(id))));
     for (const v of results) {
       if (isAcceptedOwnerVideo(v)) {
         videos.push(v);
       } else {
-        console.warn(`Filtered out TikTok video ${v.id} (author="${v.authorName || 'unverified'}")`);
+        console.warn(
+          `Filtered out TikTok video ${v.id} (author="${v.authorName || 'unverified'}")`
+        );
       }
     }
   }
@@ -291,60 +320,74 @@ async function fetchTikTokProfile() {
       }
     }
   } catch (err) {
-    console.warn('Could not scrape TikTok profile live, using cached/verified baseline:', err.message);
+    console.warn(
+      'Could not scrape TikTok profile live, using cached/verified baseline:',
+      err.message
+    );
   }
 
-async function ensureLocalTikTokThumb(video) {
-  if (!video || !video.id) return video;
-  const existingLocal = resolveLocalThumb(video.id);
-  if (existingLocal) {
-    return { ...video, localThumbnailUrl: existingLocal };
-  }
-  if (!video.thumbnailUrl) return video;
+  async function ensureLocalTikTokThumb(video) {
+    if (!video || !video.id) return video;
+    const existingLocal = resolveLocalThumb(video.id);
+    if (existingLocal) {
+      return { ...video, localThumbnailUrl: existingLocal };
+    }
+    if (!video.thumbnailUrl) return video;
 
-  const outDir = path.resolve(process.cwd(), 'public/images/portfolio/tiktok');
-  fs.mkdirSync(outDir, { recursive: true });
+    const outDir = path.resolve(process.cwd(), 'public/images/portfolio/tiktok');
+    fs.mkdirSync(outDir, { recursive: true });
 
-  try {
-    const res = await fetch(video.thumbnailUrl, {
-      headers: { 'User-Agent': BROWSER_UA },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (!res.ok) return video;
-    const buf = Buffer.from(await res.arrayBuffer());
-
-    let sharpMod = null;
     try {
-      sharpMod = (await import('sharp')).default;
-    } catch {
-      sharpMod = null;
-    }
+      const res = await fetch(video.thumbnailUrl, {
+        headers: { 'User-Agent': BROWSER_UA },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!res.ok) return video;
+      const buf = Buffer.from(await res.arrayBuffer());
 
-    if (sharpMod) {
-      const webpAbs = path.join(outDir, `${video.id}.webp`);
-      await sharpMod(buf).resize(640, 1138, { fit: 'cover' }).webp({ quality: 82 }).toFile(webpAbs);
-      console.log(`Cached TikTok WebP cover: ${video.id}`);
-      return { ...video, localThumbnailUrl: `./images/portfolio/tiktok/${video.id}.webp` };
-    }
+      let sharpMod = null;
+      try {
+        sharpMod = (await import('sharp')).default;
+      } catch {
+        sharpMod = null;
+      }
 
-    const jpgAbs = path.join(outDir, `${video.id}.jpg`);
-    fs.writeFileSync(jpgAbs, buf);
-    console.log(`Cached TikTok JPG cover: ${video.id}`);
-    return { ...video, localThumbnailUrl: `./images/portfolio/tiktok/${video.id}.jpg` };
-  } catch (err) {
-    console.warn(`Could not cache local cover for TikTok ${video.id}:`, err.message);
-    return video;
+      if (sharpMod) {
+        const webpAbs = path.join(outDir, `${video.id}.webp`);
+        await sharpMod(buf)
+          .resize(640, 1138, { fit: 'cover' })
+          .webp({ quality: 82 })
+          .toFile(webpAbs);
+        console.log(`Cached TikTok WebP cover: ${video.id}`);
+        return { ...video, localThumbnailUrl: `./images/portfolio/tiktok/${video.id}.webp` };
+      }
+
+      const jpgAbs = path.join(outDir, `${video.id}.jpg`);
+      fs.writeFileSync(jpgAbs, buf);
+      console.log(`Cached TikTok JPG cover: ${video.id}`);
+      return { ...video, localThumbnailUrl: `./images/portfolio/tiktok/${video.id}.jpg` };
+    } catch (err) {
+      console.warn(`Could not cache local cover for TikTok ${video.id}:`, err.message);
+      return video;
+    }
   }
-}
 
   const rawVideos = await fetchTikTokVideos();
   const rawLatest = rawVideos[0] || null;
   const topViewedSorted = [...rawVideos].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
   const rawMostViewed = topViewedSorted[0] || null;
 
-  // Cache local WebP thumbnails for latest, mostViewed, recent, and top-performing videos
+  // Cache local WebP thumbnails for latest, mostViewed, recent, top-performing,
+  // and all statically curated portfolio videos.
   const cacheTargetsMap = new Map();
-  for (const candidate of [rawLatest, rawMostViewed, ...rawVideos.slice(0, 6), ...topViewedSorted.slice(0, 6)]) {
+  const staticIdSet = new Set(STATIC_PORTFOLIO_IDS);
+  for (const candidate of [
+    rawLatest,
+    rawMostViewed,
+    ...rawVideos.slice(0, 6),
+    ...topViewedSorted.slice(0, 6),
+    ...rawVideos.filter((v) => staticIdSet.has(v.id)),
+  ]) {
     if (candidate && candidate.id && !cacheTargetsMap.has(candidate.id)) {
       cacheTargetsMap.set(candidate.id, candidate);
     }
@@ -354,8 +397,8 @@ async function ensureLocalTikTokThumb(video) {
   );
   const cachedById = new Map(cachedTargets.map((v) => [v.id, v]));
 
-  const latestVideo = rawLatest ? (cachedById.get(rawLatest.id) || rawLatest) : null;
-  const mostViewedVideo = rawMostViewed ? (cachedById.get(rawMostViewed.id) || rawMostViewed) : null;
+  const latestVideo = rawLatest ? cachedById.get(rawLatest.id) || rawLatest : null;
+  const mostViewedVideo = rawMostViewed ? cachedById.get(rawMostViewed.id) || rawMostViewed : null;
 
   const videos = rawVideos.map((v) => {
     const cached = cachedById.get(v.id);
@@ -368,7 +411,9 @@ async function ensureLocalTikTokThumb(video) {
 
   console.log(`Loaded ${videos.length} videos for @${USERNAME}`, {
     latest: latestVideo ? { id: latestVideo.id, viewCount: latestVideo.viewCount } : null,
-    mostViewed: mostViewedVideo ? { id: mostViewedVideo.id, viewCount: mostViewedVideo.viewCount } : null,
+    mostViewed: mostViewedVideo
+      ? { id: mostViewedVideo.id, viewCount: mostViewedVideo.viewCount }
+      : null,
   });
 
   const tiktokData = {
@@ -429,10 +474,7 @@ async function ensureLocalTikTokThumb(video) {
     }
   }
 
-  const pathsToWrite = [
-    primaryFilePath,
-    path.resolve(process.cwd(), 'public/data/tiktok.json'),
-  ];
+  const pathsToWrite = [primaryFilePath, path.resolve(process.cwd(), 'public/data/tiktok.json')];
 
   for (const filePath of pathsToWrite) {
     const dir = path.dirname(filePath);

@@ -35,11 +35,13 @@ export const INITIAL_INSTAGRAM_DATA: InstagramData = initialInstagramData as Ins
 export async function fetchLiveInstagramData(): Promise<InstagramData | null> {
   try {
     const base = import.meta.env.BASE_URL || '/';
-    const jsonPath = `${base.replace(/\/$/, '')}/data/instagram.json?t=${Date.now()}`;
-    const localRes = await fetch(jsonPath, { cache: 'no-store' });
+    // Revalidate via ETag/Last-Modified (304 when unchanged) instead of
+    // cache-busting every visit with a timestamp + no-store.
+    const jsonPath = `${base.replace(/\/$/, '')}/data/instagram.json`;
+    const localRes = await fetch(jsonPath, { cache: 'no-cache' });
     if (localRes.ok) {
       const data = await localRes.json();
-      if (data && data.username && Array.isArray(data.reels)) {
+      if (data && data.username && Array.isArray(data.reels) && data.reels.length > 0) {
         return data as InstagramData;
       }
     }

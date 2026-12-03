@@ -42,14 +42,20 @@ export interface PlatformHighlight {
   hasVerifiedMostViewedCount: boolean;
 }
 
-const MEDIA_BASE_URL = (import.meta.env.VITE_MEDIA_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+const MEDIA_BASE_URL =
+  (import.meta.env.VITE_MEDIA_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 
 export function resolveMediaUrl(path?: string): string | undefined {
   if (!path) return undefined;
-  if (!MEDIA_BASE_URL || path.startsWith('http://') || path.startsWith('https://')) {
+  if (path.startsWith('http://') || path.startsWith('https://')) {
     return path;
   }
-  return path.replace(/^\.\//, `${MEDIA_BASE_URL}/`);
+  if (MEDIA_BASE_URL) {
+    return path.replace(/^\.\//, `${MEDIA_BASE_URL}/`);
+  }
+  // Root-absolute URLs work from both `/` and `/en/` (localized prerender).
+  return path.replace(/^\.\//, `${BASE_PATH}/`);
 }
 
 function normalizeWorkItem(item: WorkItem): WorkItem {
@@ -88,7 +94,20 @@ export function formatShortDate(iso?: string, isEn = false): string {
   const year = d.getUTCFullYear();
   const month = d.getUTCMonth() + 1;
   const day = d.getUTCDate();
-  const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthsEn = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   if (isEn) {
     return `${monthsEn[month - 1]} ${day}, ${year}`;
   }
@@ -316,7 +335,10 @@ export const RAW_WORK_ITEMS: WorkItem[] = [
     id: 'tiktok-7601941689380408590',
     category: 'reels',
     platform: 'tiktok',
-    primarySrc: './images/portfolio/tiktok/7663583011870395661.webp',
+    // The previous local cover belonged to a DIFFERENT video (verified via
+    // feed history). Resolve the cover from the synced feed instead; the
+    // sync script now caches a correct local cover for this id.
+    primarySrc: '',
     fallbacks: [],
     labelFa: 'وِلت نکردم • Dorcci',
     labelEn: "Dorcci • I Didn't Leave You",
@@ -331,7 +353,10 @@ export const RAW_WORK_ITEMS: WorkItem[] = [
     id: 'tiktok-7657172874528328973',
     category: 'reels',
     platform: 'tiktok',
-    primarySrc: './images/portfolio/tiktok/7651319183732428045.webp',
+    // The previous local cover belonged to a DIFFERENT video (verified via
+    // feed history). Resolve the cover from the synced feed instead; the
+    // sync script now caches a correct local cover for this id.
+    primarySrc: '',
     fallbacks: [],
     labelFa: 'نمیخواستم بکشه قفس دورم • Hoodad',
     labelEn: 'Hoodadk4 • Cage Around Me',
@@ -346,7 +371,10 @@ export const RAW_WORK_ITEMS: WorkItem[] = [
     id: 'tiktok-7649831737417157902',
     category: 'reels',
     platform: 'tiktok',
-    primarySrc: './images/portfolio/tiktok/7661969082933120270.webp',
+    // The previous local cover belonged to a DIFFERENT video (verified via
+    // feed history). Resolve the cover from the synced feed instead; the
+    // sync script now caches a correct local cover for this id.
+    primarySrc: '',
     fallbacks: [],
     labelFa: 'خراب کردی • شایان اشراقی',
     labelEn: 'Shayan Eshraghi • You Ruined It',
@@ -361,7 +389,10 @@ export const RAW_WORK_ITEMS: WorkItem[] = [
     id: 'tiktok-7648725433076223245',
     category: 'reels',
     platform: 'tiktok',
-    primarySrc: './images/portfolio/tiktok/7664934927691009294.webp',
+    // The previous local cover belonged to a DIFFERENT video (verified via
+    // feed history). Resolve the cover from the synced feed instead; the
+    // sync script now caches a correct local cover for this id.
+    primarySrc: '',
     fallbacks: [],
     labelFa: 'موزیک دپ • کیارش',
     labelEn: 'Kiarash • Dep Track',
@@ -376,7 +407,10 @@ export const RAW_WORK_ITEMS: WorkItem[] = [
     id: 'tiktok-7649444431690517773',
     category: 'reels',
     platform: 'tiktok',
-    primarySrc: './images/portfolio/tiktok/7666151671734603022.webp',
+    // The previous local cover belonged to a DIFFERENT video (verified via
+    // feed history). Resolve the cover from the synced feed instead; the
+    // sync script now caches a correct local cover for this id.
+    primarySrc: '',
     fallbacks: [],
     labelFa: 'موزیک ریلز • Tiem',
     labelEn: 'Tiem • Reel Visuals',
@@ -420,11 +454,9 @@ export function instagramReelToWorkItem(
     category: 'reels',
     platform: 'instagram',
     videoSrc: reel.localVideoUrl || existing?.videoSrc,
-    primarySrc: reel.thumbnailUrl || existing?.primarySrc || './images/portfolio/instagram/DbgAe6cNsdr.webp',
-    fallbacks: [
-      reel.fallbackThumbnailUrl || '',
-      ...(existing?.fallbacks || []),
-    ].filter(Boolean),
+    primarySrc:
+      reel.thumbnailUrl || existing?.primarySrc || './images/portfolio/instagram/DbgAe6cNsdr.webp',
+    fallbacks: [reel.fallbackThumbnailUrl || '', ...(existing?.fallbacks || [])].filter(Boolean),
     labelFa: reel.title || existing?.labelFa || bilingual.fa,
     labelEn: reel.titleEn || existing?.labelEn || bilingual.en,
     specFa: existing?.specFa || 'تایپوگرافی لیریک و ادیت موزیک',
@@ -558,8 +590,7 @@ export function buildPlatformHighlights(
     if (tb !== ta) return tb - ta;
     return compareMediaIds(a.mediaId, b.mediaId);
   });
-  const latestIgReel =
-    igReels.find((r) => r.code === instagramData.latestReelId) || igByLatest[0];
+  const latestIgReel = igReels.find((r) => r.code === instagramData.latestReelId) || igByLatest[0];
 
   const igWithViews = igReels.filter((r) => typeof r.viewCount === 'number' && r.viewCount > 0);
   const hasVerifiedIgViews = igWithViews.length > 0;
@@ -570,11 +601,7 @@ export function buildPlatformHighlights(
   // 2. YouTube Latest & Most-Viewed
   const ytPool: YouTubeVideoEntry[] = [];
   const ytSeen = new Set<string>();
-  for (const candidate of [
-    youtubeData,
-    youtubeData.mostViewed,
-    ...(youtubeData.videos || []),
-  ]) {
+  for (const candidate of [youtubeData, youtubeData.mostViewed, ...(youtubeData.videos || [])]) {
     if (candidate && candidate.videoId && !ytSeen.has(candidate.videoId)) {
       ytSeen.add(candidate.videoId);
       ytPool.push(candidate);
@@ -616,30 +643,49 @@ export function buildPlatformHighlights(
   const latestTt = ttByLatest[0] || tiktokData.videos?.[0];
   const mostViewedTt = ttByViews[0] || tiktokData.videos?.[0];
 
+  // Defensive fallbacks: an empty or fully filtered live feed must never crash
+  // the page — fall back to the bundled curated items per platform.
+  const staticFallback = (platform: WorkItem['platform']): WorkItem =>
+    WORK_ITEMS.find((i) => i.platform === platform) || WORK_ITEMS[0];
+
   return [
     {
       platform: 'instagram',
       profileUrl: instagramData.profileUrl || 'https://www.instagram.com/thepoo7an/',
       handle: `@${instagramData.username || 'thepoo7an'}`,
-      latest: instagramReelToWorkItem(latestIgReel, 'latest'),
-      mostViewed: instagramReelToWorkItem(mostViewedIgReel, 'most-viewed'),
+      latest: latestIgReel
+        ? instagramReelToWorkItem(latestIgReel, 'latest')
+        : { ...staticFallback('instagram'), showcaseRole: 'latest' },
+      mostViewed: mostViewedIgReel
+        ? instagramReelToWorkItem(mostViewedIgReel, 'most-viewed')
+        : { ...staticFallback('instagram'), showcaseRole: 'most-viewed' },
       hasVerifiedMostViewedCount: hasVerifiedIgViews,
     },
     {
       platform: 'youtube',
       profileUrl: youtubeData.channelUrl || 'https://www.youtube.com/@thepoo7an',
       handle: '@thepoo7an',
-      latest: youtubeEntryToWorkItem(latestYt, 'latest'),
-      mostViewed: youtubeEntryToWorkItem(mostViewedYt, 'most-viewed'),
-      hasVerifiedMostViewedCount: typeof mostViewedYt?.viewCount === 'number' && mostViewedYt.viewCount > 0,
+      latest: latestYt?.videoId
+        ? youtubeEntryToWorkItem(latestYt, 'latest')
+        : { ...staticFallback('youtube'), showcaseRole: 'latest' },
+      mostViewed: mostViewedYt?.videoId
+        ? youtubeEntryToWorkItem(mostViewedYt, 'most-viewed')
+        : { ...staticFallback('youtube'), showcaseRole: 'most-viewed' },
+      hasVerifiedMostViewedCount:
+        typeof mostViewedYt?.viewCount === 'number' && mostViewedYt.viewCount > 0,
     },
     {
       platform: 'tiktok',
       profileUrl: tiktokData.profileUrl || 'https://www.tiktok.com/@thepoo7an',
       handle: `@${tiktokData.username || 'thepoo7an'}`,
-      latest: tiktokVideoToWorkItem(latestTt, 'latest'),
-      mostViewed: tiktokVideoToWorkItem(mostViewedTt, 'most-viewed'),
-      hasVerifiedMostViewedCount: typeof mostViewedTt?.viewCount === 'number' && mostViewedTt.viewCount > 0,
+      latest: latestTt
+        ? tiktokVideoToWorkItem(latestTt, 'latest')
+        : { ...staticFallback('tiktok'), showcaseRole: 'latest' },
+      mostViewed: mostViewedTt
+        ? tiktokVideoToWorkItem(mostViewedTt, 'most-viewed')
+        : { ...staticFallback('tiktok'), showcaseRole: 'most-viewed' },
+      hasVerifiedMostViewedCount:
+        typeof mostViewedTt?.viewCount === 'number' && mostViewedTt.viewCount > 0,
     },
   ];
 }
@@ -686,14 +732,23 @@ export function buildMergedWorkItems(
     const ytMeta = ytStatsById.get(baseItem.id);
     const ttMeta = ttStatsById.get(baseItem.id);
 
-    const fallbackExtra = [
-      ttMeta?.thumbnailUrl || '',
-      ytMeta?.thumbnailUrl || '',
-    ].filter((url) => Boolean(url) && !baseItem.fallbacks.includes(url));
+    const fallbackExtra = [ttMeta?.thumbnailUrl || '', ytMeta?.thumbnailUrl || ''].filter(
+      (url) => Boolean(url) && !baseItem.fallbacks.includes(url)
+    );
 
     merged.push({
       ...baseItem,
-      fallbacks: fallbackExtra.length > 0 ? [...baseItem.fallbacks, ...fallbackExtra] : baseItem.fallbacks,
+      // Items without a curated local cover (e.g. mismatched covers removed for
+      // correctness) resolve their primary image from the synced feed metadata.
+      primarySrc:
+        baseItem.primarySrc ||
+        resolveMediaUrl(ttMeta?.localThumbnailUrl) ||
+        ttMeta?.thumbnailUrl ||
+        resolveMediaUrl(ytMeta?.localThumbnailUrl) ||
+        ytMeta?.thumbnailUrl ||
+        '',
+      fallbacks:
+        fallbackExtra.length > 0 ? [...baseItem.fallbacks, ...fallbackExtra] : baseItem.fallbacks,
       viewCount: ytMeta?.viewCount ?? ttMeta?.viewCount ?? baseItem.viewCount,
       publishedAt:
         ytMeta?.publishedAt ??

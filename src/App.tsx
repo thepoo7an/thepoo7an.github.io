@@ -27,10 +27,10 @@ export const AppContent: React.FC = () => {
   );
 };
 
-export const App: React.FC = () => {
+export const App: React.FC<{ initialLang?: 'fa' | 'en' }> = ({ initialLang }) => {
   return (
     <ThemeProvider>
-      <LanguageProvider>
+      <LanguageProvider initialLang={initialLang}>
         <AppContent />
       </LanguageProvider>
     </ThemeProvider>

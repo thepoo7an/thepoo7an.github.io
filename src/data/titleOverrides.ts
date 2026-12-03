@@ -220,7 +220,9 @@ export function getBilingualDisplayTitle(rawTitle: string, platform: string): Bi
   }
 
   const cleanText = trimmed.replace(/#\S+/g, '').trim();
-  if (cleanText.length >= 4 && !/^Video #\d+$/i.test(cleanText)) {
+  // Test the ORIGINAL title for the sync placeholder pattern — after hashtag
+  // stripping, "Video #1234" becomes "Video" and would slip through as a title.
+  if (cleanText.length >= 4 && !/^Video #\d+$/i.test(trimmed)) {
     return {
       fa: cleanText,
       // Avoid leaking raw Persian caption strings into English UI when no EN override exists

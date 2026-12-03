@@ -61,7 +61,9 @@ async function fetchLatestVideo() {
 
   const xml = await res.text();
   const channelTitleMatch = xml.match(/<author>\s*<name>(.*?)<\/name>/);
-  const channelTitle = channelTitleMatch ? decodeXmlEntities(channelTitleMatch[1].trim()) : 'THEPOO7AN';
+  const channelTitle = channelTitleMatch
+    ? decodeXmlEntities(channelTitleMatch[1].trim())
+    : 'THEPOO7AN';
 
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
     .map((m) => parseEntry(m[1]))
@@ -76,43 +78,52 @@ async function fetchLatestVideo() {
   );
   const byMostViewed = [...entries].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
 
-async function ensureLocalYouTubeThumb(entry) {
-  if (!entry || !entry.videoId) return entry;
-  const outDir = path.resolve(process.cwd(), 'public/images/portfolio/youtube');
-  const webpAbs = path.join(outDir, `${entry.videoId}.webp`);
-  const jpgAbs = path.join(outDir, `${entry.videoId}.jpg`);
+  async function ensureLocalYouTubeThumb(entry) {
+    if (!entry || !entry.videoId) return entry;
+    const outDir = path.resolve(process.cwd(), 'public/images/portfolio/youtube');
+    const webpAbs = path.join(outDir, `${entry.videoId}.webp`);
+    const jpgAbs = path.join(outDir, `${entry.videoId}.jpg`);
 
-  if (fs.existsSync(webpAbs)) {
-    return { ...entry, localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.webp` };
-  }
-  if (fs.existsSync(jpgAbs)) {
-    return { ...entry, localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.jpg` };
-  }
-
-  fs.mkdirSync(outDir, { recursive: true });
-  for (const imgUrl of [entry.maxresThumbnailUrl, entry.thumbnailUrl].filter(Boolean)) {
-    try {
-      const res = await fetch(imgUrl, { signal: AbortSignal.timeout(5000) });
-      if (!res.ok) continue;
-      const buf = Buffer.from(await res.arrayBuffer());
-      let sharpMod = null;
-      try {
-        sharpMod = (await import('sharp')).default;
-      } catch {
-        sharpMod = null;
-      }
-      if (sharpMod) {
-        await sharpMod(buf).resize(640, 800, { fit: 'cover' }).webp({ quality: 84 }).toFile(webpAbs);
-        return { ...entry, localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.webp` };
-      }
-      fs.writeFileSync(jpgAbs, buf);
-      return { ...entry, localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.jpg` };
-    } catch {
-      // try fallback url
+    if (fs.existsSync(webpAbs)) {
+      return { ...entry, localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.webp` };
     }
+    if (fs.existsSync(jpgAbs)) {
+      return { ...entry, localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.jpg` };
+    }
+
+    fs.mkdirSync(outDir, { recursive: true });
+    for (const imgUrl of [entry.maxresThumbnailUrl, entry.thumbnailUrl].filter(Boolean)) {
+      try {
+        const res = await fetch(imgUrl, { signal: AbortSignal.timeout(5000) });
+        if (!res.ok) continue;
+        const buf = Buffer.from(await res.arrayBuffer());
+        let sharpMod = null;
+        try {
+          sharpMod = (await import('sharp')).default;
+        } catch {
+          sharpMod = null;
+          console.warn(
+            'WARNING: sharp is not installed — saving raw JPG without portrait crop. Run `npm ci` before this script (CI sync workflow must install dependencies).'
+          );
+        }
+        if (sharpMod) {
+          await sharpMod(buf)
+            .resize(640, 800, { fit: 'cover' })
+            .webp({ quality: 84 })
+            .toFile(webpAbs);
+          return {
+            ...entry,
+            localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.webp`,
+          };
+        }
+        fs.writeFileSync(jpgAbs, buf);
+        return { ...entry, localThumbnailUrl: `./images/portfolio/youtube/${entry.videoId}.jpg` };
+      } catch {
+        // try fallback url
+      }
+    }
+    return entry;
   }
-  return entry;
-}
 
   const [latest, mostViewed] = await Promise.all([
     ensureLocalYouTubeThumb(byLatest[0]),
@@ -149,8 +160,16 @@ async function ensureLocalYouTubeThumb(entry) {
   };
 
   console.log('Successfully extracted YouTube data:', {
-    latest: { videoId: latest.videoId, viewCount: latest.viewCount, publishedAt: latest.publishedAt },
-    mostViewed: { videoId: mostViewed.videoId, viewCount: mostViewed.viewCount, publishedAt: mostViewed.publishedAt },
+    latest: {
+      videoId: latest.videoId,
+      viewCount: latest.viewCount,
+      publishedAt: latest.publishedAt,
+    },
+    mostViewed: {
+      videoId: mostViewed.videoId,
+      viewCount: mostViewed.viewCount,
+      publishedAt: mostViewed.publishedAt,
+    },
     totalEntries: byLatest.length,
   });
 
@@ -167,7 +186,9 @@ async function ensureLocalYouTubeThumb(entry) {
         existing.mostViewed?.viewCount === mostViewed.viewCount;
       const sameLen = Array.isArray(existing.videos) && existing.videos.length === byLatest.length;
       if (sameLatest && sameTop && sameLen) {
-        console.log(`YouTube feed (${latest.videoId} / top ${mostViewed.videoId}) is already up to date. Skipping disk write.`);
+        console.log(
+          `YouTube feed (${latest.videoId} / top ${mostViewed.videoId}) is already up to date. Skipping disk write.`
+        );
         return;
       }
     } catch {

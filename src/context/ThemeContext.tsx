@@ -52,7 +52,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    const metaTheme = document.getElementById('metaTheme') || document.querySelector('meta[name="theme-color"]');
+    const metaTheme =
+      document.getElementById('metaTheme') || document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', theme === 'light' ? '#fafafa' : '#050506');
     }

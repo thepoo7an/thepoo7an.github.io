@@ -12,8 +12,15 @@ const PORTFOLIO_DIR = path.join(PUBLIC_DIR, 'portfolio');
 
 async function processDirectory(dir, maxWidth = 1200, quality = 82) {
   if (!fs.existsSync(dir)) return;
-  const files = fs.readdirSync(dir);
-  for (const file of files) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    // Recurse into platform subfolders (instagram / tiktok / youtube) so the
+    // whole portfolio tree is optimized, not just top-level files.
+    if (entry.isDirectory()) {
+      await processDirectory(path.join(dir, entry.name), maxWidth, quality);
+      continue;
+    }
+    const file = entry.name;
     if (!file.endsWith('.png') && !file.endsWith('.jpg') && !file.endsWith('.jpeg')) continue;
     const baseName = path.parse(file).name;
     const inputPath = path.join(dir, file);

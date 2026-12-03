@@ -16,12 +16,18 @@ const LanguageContext = React.createContext<LanguageContextType>({
   isEn: false,
 });
 
-export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Always initialize to 'fa' for deterministic SSR / hydration matching
-  const [lang, setLangState] = React.useState<Language>('fa');
+export const LanguageProvider: React.FC<{ children: React.ReactNode; initialLang?: Language }> = ({
+  children,
+  initialLang = 'fa',
+}) => {
+  // Initialize deterministically (matches the SSR-prerendered markup of the page
+  // being hydrated: 'fa' for /, 'en' for /en/)
+  const [lang, setLangState] = React.useState<Language>(initialLang);
 
-  // Hydrate client-side preference safely after initial render
+  // Hydrate client-side preference safely after initial render.
+  // Only on the default (fa) page: an explicit /en/ URL wins over the saved pref.
   React.useEffect(() => {
+    if (initialLang !== 'fa') return;
     try {
       const saved = localStorage.getItem('app_lang');
       if (saved === 'en') {
@@ -30,6 +36,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch {
       // ignore
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setLang = (newLang: Language) => {
@@ -62,12 +69,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     } else {
       document.body.classList.remove('lang-en');
-      document.title = 'پویان کریمی | تایپوگرافی لیریک و ادیت ویدیویی موزیک — thepoo7an';
+      document.title = 'تایپوگرافی لیریک و ادیت موزیک | THEPOO7AN';
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
         metaDesc.setAttribute(
           'content',
-          'پویان کریمی (@thepoo7an) — متخصص تایپوگرافی لیریک موزیک، ادیت ویدیویی ریلز، موشن‌گرافی و تولید محتوای بصری موسیقی با خروجی 1080p و تحویل سریع.'
+          'سفارش تایپوگرافی لیریک موزیک، ادیت ویدیو با متن آهنگ و طراحی کاور موزیک — پویان کریمی (@thepoo7an).'
         );
       }
     }
@@ -81,4 +88,3 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 };
 
 export const useLanguage = () => React.useContext(LanguageContext);
-

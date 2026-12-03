@@ -47,22 +47,28 @@ npm run compress-images
 
 ## ⚙️ پیکربندی گوگل آنالیتیکس (GA4 Setup)
 
-برای ثبت و تحلیل آمار بازدیدها و رخدادهای کلیدی (مانند ثبت لید سفارش و کلیک روی دایرکت اینستاگرام و تلگرام)، می‌توانید شناسه سنجش GA4 را تنظیم کنید:
+شناسه پیش‌فرض GA4 در فایل **`public/ga.js`** (متغیر `DEFAULT_ID`) نگهداری می‌شود و **تنها منبع حقیقت** است:
+- صفحات استاتیک (`order.html` و `404.html`) همین لودر را بارگذاری می‌کنند.
+- صفحه اصلی (SPA) نیز در نبود override، همین فایل را از طریق `src/utils/analytics.ts` بارگذاری می‌کند.
+- رویدادهای کلیدی واقعی: `section_view`، `contact_channel_click` (تلگرام/اینستاگرام/یوتیوب/تیک‌تاک/فرم سفارش)، `portfolio_interaction` (لایت‌باکس/پخش/مکث) و در فرم سفارش `order_started` و `generate_lead`.
 
-### ۱. اجرای محلی (Local Development)
-فایل `.env.example` را به `.env` کپی کنید و شناسه را وارد نمایید:
+### ۱. تغییر شناسه در همه صفحات
+مقدار `DEFAULT_ID` را در `public/ga.js` ویرایش کنید.
+
+### ۲. Override فقط برای صفحه اصلی (اختیاری)
+فایل `.env.example` را به `.env` کپی کنید (یا سکرت `VITE_GA_MEASUREMENT_ID` را در **Settings > Secrets and variables > Actions** تعریف کنید):
 ```env
 VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
+این مقدار فقط SPA را override می‌کند؛ صفحات استاتیک همچنان از `ga.js` پیروی می‌کنند.
 
-### ۲. استقرار خودکار روی گیت‌هاب پیجز (GitHub Actions)
-در تنظیمات ریپازیتوری گیت‌هاب:
-1. وارد مسیر **Settings** > **Secrets and variables** > **Actions** شوید.
-2. روی **New repository secret** کلیک کنید.
-3. نام را `VITE_GA_MEASUREMENT_ID` و مقدار را شناسه اکانت گوگل آنالیتیکس خود قرار دهید.
-4. در هر پوش به برنچ `main` یا `master`، پایپ‌لاین CI به ترتیب `npm ci`، `npm run typecheck`، `npm run build` و `npm test` را اجرا کرده و در صورت قبولی، خروجی `dist/` را روی GitHub Pages منتشر می‌کند.
+### ۳. غیرفعال‌سازی کامل
+`DEFAULT_ID` را در `public/ga.js` خالی (`''`) کنید و env را تنظیم نکنید — هیچ اسکریپتی تزریق نمی‌شود.
 
-*توجه:* در صورتی که این سکرت تنظیم نشده باشد، سایت بدون خطا کار می‌کند و اسکریپت اضافه‌ای تزریق نمی‌شود.
+*توجه:* آنالیتیکس به‌صورت پیش‌فرض **فعال** است (تا وقتی `DEFAULT_ID` مقدار دارد). برای بازدیدکنندگان EU/UK افزودن consent gate یا مهاجرت به آنالیتیکس cookieless پیشنهاد می‌شود.
+
+### ۴. استقرار خودکار روی گیت‌هاب پیجز (GitHub Actions)
+در هر پوش به برنچ `main` یا `master`، پایپ‌لاین CI به ترتیب `npm ci`، `npm run typecheck`، `npm run build` و `npm test` را اجرا کرده و در صورت قبولی، خروجی `dist/` را روی GitHub Pages منتشر می‌کند. برای Pull Requestها نیز ورک‌فلوی `ci.yml` همین اعتبارسنجی‌ها را اجرا می‌کند.
 
 ---
 
@@ -81,7 +87,7 @@ VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ## ⚡ پیش‌رندرینگ، سئو و فیدهای خودکار (SSG, SEO & Feed Sync)
 
 - **پیش‌رندرینگ (`scripts/prerender.js`):** هنگام `npm run build`، محتوای کامل فارسی از `src/entry-server.tsx` داخل `dist/index.html` رندر شده و `lastmod` در `public/sitemap.xml` و `dist/sitemap.xml` همگام‌سازی می‌شود تا خزنده‌ها و کاربران در لود اولیه محتوای کامل را دریافت کنند و هیدریشن روی `hydrateRoot` انجام شود.
-- **همگام‌سازی شبکه‌ها (`scripts/fetch-*.js`):** ورک‌فلو `.github/workflows/update-youtube.yml` به صورت زمان‌بندی‌شده هر ۶ ساعت فیدهای یوتیوب، تیک‌تاک (با اعتبارسنجی مالکیت `@thepoo7an`) و اینستاگرام را بررسی و متادیتا/کاورهای جدید را ذخیره می‌کند.
+- **همگام‌سازی شبکه‌ها (`scripts/fetch-*.js`):** ورک‌فلو `.github/workflows/update-youtube.yml` به صورت زمان‌بندی‌شده هر ۶ ساعت فیدهای یوتیوب، تیک‌تاک (با اعتبارسنجی مالکیت `@thepoo7an`) و اینستاگرام را بررسی و متادیتا/کاورهای جدید را ذخیره می‌کند. وابستگی‌ها (`sharp`) در همین ورک‌فلو نصب می‌شوند تا کاورها به‌صورت WebP عمودی بهینه ذخیره شوند؛ در صورت تغییر داده، کامیت sync **دیپلوی خودکار سایت را تریگر می‌کند** (بدون `[skip ci]`) تا سایت زنده همیشه به‌روز بماند.
 - **تست‌های خودکار (`scripts/smoke-test.js`):** پس از بیلد، وجود سکشن `#portfolio` (و انکر `#work`)، متون کلیدی سئو، صحت ساختار قیمت‌ها، یکپارچگی مالکیت تیک‌تاک و `faststart` (`moov` پیش از `mdat`) بودن همه ویدیوهای `MP4` را بررسی می‌کند.
 
 ---
@@ -91,7 +97,8 @@ VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```text
 ├── .github/workflows/
 │   ├── deploy.yml                 # CI/CD گیت‌هاب پیجز (typecheck + build + smoke test + deploy)
-│   └── update-youtube.yml         # همگام‌سازی خودکار فید یوتیوب، تیک‌تاک و اینستاگرام
+│   ├── ci.yml                     # اعتبارسنجی Pull Requestها (typecheck + build + smoke test)
+│   └── update-youtube.yml         # همگام‌سازی خودکار فیدها + تریگر دیپلوی هنگام تغییر
 ├── public/                        # دارایی‌های استاتیک، PWA، فونت، تصویر و ویدیو
 │   ├── data/                      # نسخه‌های استاتیک JSON (instagram, latest-youtube, tiktok)
 │   ├── fonts/                     # فونت‌های محلی Vazirmatn و Unbounded
@@ -99,6 +106,7 @@ VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 │   ├── images/portfolio/          # کاورهای بهینه‌شده WebP/JPG بر اساس پلتفرم
 │   ├── videos/portfolio/          # فایل‌های MP4 بهینه‌شده (faststart) برای پخش در لایت‌باکس
 │   ├── 404.html                   # صفحه خطای دوزبانه با همگام‌سازی تم
+│   ├── ga.js                      # لودر مشترک GA4 (تنها منبع شناسه پیش‌فرض)
 │   ├── manifest.webmanifest       # مانیفست PWA
 │   ├── robots.txt
 │   └── sitemap.xml
@@ -149,5 +157,5 @@ VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 
 ## 📄 لایسنس (License)
 
-این پروژه تحت مجوز [MIT](LICENSE) منتشر شده است.
-© 2026 Pooyan Karimi (THEPOO7AN).
+کد این پروژه تحت مجوز [MIT](LICENSE) منتشر شده است.
+محتوا، نمونه‌کارها، ویدیوها و هویت بصری برند © 2026 Pooyan Karimi (THEPOO7AN) — تمامی حقوق محفوظ است.
