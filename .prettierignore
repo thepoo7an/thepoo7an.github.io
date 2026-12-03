@@ -1,0 +1,10 @@
+dist
+node_modules
+coverage
+public
+.agents
+skills
+*.html
+*.md
+package-lock.json
+src/data/*.json

@@ -36,7 +36,9 @@ async function prerender() {
     },
     define: {
       'import.meta.env.VITE_MEDIA_BASE_URL': JSON.stringify(process.env.VITE_MEDIA_BASE_URL || ''),
-      'import.meta.env.VITE_GA_MEASUREMENT_ID': JSON.stringify(process.env.VITE_GA_MEASUREMENT_ID || ''),
+      'import.meta.env.VITE_GA_MEASUREMENT_ID': JSON.stringify(
+        process.env.VITE_GA_MEASUREMENT_ID || ''
+      ),
       'import.meta.env.DEV': 'false',
       'import.meta.env.PROD': 'true',
       'import.meta.env': '{}',
@@ -63,7 +65,9 @@ async function prerender() {
 
   // Verify
   const hasKeyText = updatedHtml.includes('تایپوگرافی لیریک موزیک');
-  console.log(`✓ Successfully prerendered index.html (${(appHtml.length / 1024).toFixed(1)} KB static markup injected)`);
+  console.log(
+    `✓ Successfully prerendered index.html (${(appHtml.length / 1024).toFixed(1)} KB static markup injected)`
+  );
   console.log(`✓ Static SEO validation: Persian keyword verified = ${hasKeyText}`);
 
   // Clean up cache
@@ -77,13 +81,14 @@ async function prerender() {
   // source files during a build, so local working trees stay clean).
   try {
     const today = new Date().toISOString().split('T')[0];
-    const sitemapPaths = [
-      path.join(rootDir, 'dist', 'sitemap.xml'),
-    ];
+    const sitemapPaths = [path.join(rootDir, 'dist', 'sitemap.xml')];
     for (const p of sitemapPaths) {
       if (fs.existsSync(p)) {
         let content = fs.readFileSync(p, 'utf8');
-        content = content.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${today}</lastmod>`);
+        content = content.replace(
+          /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g,
+          `<lastmod>${today}</lastmod>`
+        );
         fs.writeFileSync(p, content, 'utf8');
       }
     }

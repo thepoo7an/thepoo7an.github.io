@@ -42,7 +42,8 @@ async function syncFromGraphApi(existingData) {
   if (!token || !userId) return null;
 
   console.log('INSTAGRAM_ACCESS_TOKEN detected — syncing via Instagram Graph API...');
-  const fields = 'id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,shortcode,timestamp,like_count';
+  const fields =
+    'id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,shortcode,timestamp,like_count';
   const url = `https://graph.instagram.com/v21.0/${encodeURIComponent(userId)}/media?fields=${fields}&limit=25&access_token=${encodeURIComponent(token)}`;
 
   const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
@@ -71,14 +72,20 @@ async function syncFromGraphApi(existingData) {
         id: code,
         code,
         mediaId: m.id,
-        title: prev?.title || (m.caption ? m.caption.split('\n')[0].slice(0, 64) : `ریلز اینستاگرام · ${code}`),
+        title:
+          prev?.title ||
+          (m.caption ? m.caption.split('\n')[0].slice(0, 64) : `ریلز اینستاگرام · ${code}`),
         titleEn: prev?.titleEn || `Instagram Reel · ${code}`,
         caption: m.caption || prev?.caption || '',
         url: m.permalink || prev?.url || `https://www.instagram.com/reel/${code}/`,
         embedUrl: `https://www.instagram.com/reel/${code}/embed/`,
         thumbnailUrl: prev?.thumbnailUrl || m.thumbnail_url || m.media_url || '',
         ...(prev?.fallbackThumbnailUrl ? { fallbackThumbnailUrl: prev.fallbackThumbnailUrl } : {}),
-        ...(m.thumbnail_url ? { cdnThumbnailUrl: m.thumbnail_url } : prev?.cdnThumbnailUrl ? { cdnThumbnailUrl: prev.cdnThumbnailUrl } : {}),
+        ...(m.thumbnail_url
+          ? { cdnThumbnailUrl: m.thumbnail_url }
+          : prev?.cdnThumbnailUrl
+            ? { cdnThumbnailUrl: prev.cdnThumbnailUrl }
+            : {}),
         ...(prev?.localVideoUrl ? { localVideoUrl: prev.localVideoUrl } : {}),
         publishedAt: m.timestamp || prev?.publishedAt,
         ...(typeof insights.viewCount === 'number'
@@ -147,7 +154,9 @@ async function main() {
   });
 
   if (prevComparable === nextComparable && fs.existsSync(PUBLIC_PATH)) {
-    console.log(`Instagram metadata already up to date (latest=${latestReelId}, flagship/top=${mostViewedReelId}). Skipping write.`);
+    console.log(
+      `Instagram metadata already up to date (latest=${latestReelId}, flagship/top=${mostViewedReelId}). Skipping write.`
+    );
     return;
   }
 

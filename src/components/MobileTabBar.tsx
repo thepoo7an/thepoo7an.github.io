@@ -9,8 +9,7 @@ export const MobileTabBar: React.FC = () => {
   const activeSection = useActiveSection();
 
   const isPortfolioActive = activeSection === 'portfolio';
-  const isServicesActive =
-    activeSection === 'services' || activeSection === 'workflow';
+  const isServicesActive = activeSection === 'services' || activeSection === 'workflow';
   const isPricingActive = activeSection === 'pricing';
   const isFaqActive = activeSection === 'faq';
 

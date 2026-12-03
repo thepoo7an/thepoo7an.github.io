@@ -1,9 +1,4 @@
-export type CategoryKey = 
-  | 'all' 
-  | 'typography' 
-  | 'music_visuals' 
-  | 'lyric_video' 
-  | 'visual_editing';
+export type CategoryKey = 'all' | 'typography' | 'music_visuals' | 'lyric_video' | 'visual_editing';
 
 export interface WorkItem {
   id: string;
@@ -76,4 +71,3 @@ export interface ProcessStep {
   highlightEn: string;
   iconType: 'upload' | 'check-circle' | 'film';
 }
-

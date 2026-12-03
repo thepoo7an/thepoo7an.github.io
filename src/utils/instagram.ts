@@ -51,9 +51,7 @@ export function createInstagramReelFromId(
   overrides?: Partial<InstagramReel>
 ): InstagramReel {
   // Check if we have pre-configured metadata in initial dataset
-  const existing = INITIAL_INSTAGRAM_DATA.reels.find(
-    (r) => r.id === reelId || r.code === reelId
-  );
+  const existing = INITIAL_INSTAGRAM_DATA.reels.find((r) => r.id === reelId || r.code === reelId);
 
   if (existing) {
     return {
@@ -71,7 +69,8 @@ export function createInstagramReelFromId(
     url: getInstagramReelUrl(reelId),
     embedUrl: getInstagramEmbedUrl(reelId),
     thumbnailUrl: overrides?.thumbnailUrl || `./images/portfolio/instagram/${reelId}.webp`,
-    fallbackThumbnailUrl: overrides?.fallbackThumbnailUrl || `./images/portfolio/instagram/${reelId}.jpg`,
+    fallbackThumbnailUrl:
+      overrides?.fallbackThumbnailUrl || `./images/portfolio/instagram/${reelId}.jpg`,
     ...overrides,
   };
 }
@@ -91,9 +90,7 @@ export interface FetchReelOptions {
  *
  * Shuffles the extracted IDs using Fisher-Yates and returns the randomized list.
  */
-export async function fetchRandomInstagramReelIds(
-  options?: FetchReelOptions
-): Promise<string[]> {
+export async function fetchRandomInstagramReelIds(options?: FetchReelOptions): Promise<string[]> {
   const count = options?.count;
   const excludeId = options?.excludeId;
   const username = options?.username || INSTAGRAM_USERNAME;

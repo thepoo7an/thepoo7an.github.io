@@ -81,10 +81,7 @@ export const FAQ: React.FC = () => {
           const isOpen = openId === item.id;
 
           return (
-            <div
-              key={item.id}
-              className={`faq-item ${isOpen ? 'open' : ''}`.trim()}
-            >
+            <div key={item.id} className={`faq-item ${isOpen ? 'open' : ''}`.trim()}>
               <button
                 type="button"
                 className="faq-q"

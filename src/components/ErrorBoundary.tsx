@@ -35,8 +35,19 @@ export class ErrorBoundary extends Component<Props, State> {
           role="alert"
         >
           <div className="max-w-md w-full rounded-2xl bg-card border border-border p-8 text-center flex flex-col items-center gap-4 shadow-token-md">
-            <div className="size-12 rounded-xl bg-secondary border border-border flex items-center justify-center text-muted-foreground" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <div
+              className="size-12 rounded-xl bg-secondary border border-border flex items-center justify-center text-muted-foreground"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />

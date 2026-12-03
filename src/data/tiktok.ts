@@ -56,7 +56,9 @@ export async function fetchLiveTikTokData(): Promise<TikTokData | null> {
       if (data && data.username?.toLowerCase() === 'thepoo7an') {
         const isOwner = (v?: TikTokVideo) =>
           Boolean(v && (!v.authorName || v.authorName.toLowerCase() === 'thepoo7an'));
-        const videos = Array.isArray(data.videos) ? data.videos.filter((v) => isOwner(v)) : undefined;
+        const videos = Array.isArray(data.videos)
+          ? data.videos.filter((v) => isOwner(v))
+          : undefined;
         const latestVideo = isOwner(data.latestVideo) ? data.latestVideo : undefined;
         const mostViewedVideo = isOwner(data.mostViewedVideo) ? data.mostViewedVideo : undefined;
         // A feed with zero usable owner videos must not replace the bundled

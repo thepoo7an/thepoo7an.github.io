@@ -1,6 +1,6 @@
 /**
  * Google Analytics 4 (gtag.js) Integration
- * 
+ *
  * Supports dynamic initialization via VITE_GA_MEASUREMENT_ID,
  * pageview tracking for single-page hash navigation,
  * and key interaction events (Order, Instagram, Telegram, Portfolio preview).
@@ -23,7 +23,10 @@ export const getMeasurementId = (): string => {
     return window.GA_MEASUREMENT_ID.trim();
   }
   if (typeof document !== 'undefined') {
-    const metaTag = document.querySelector('meta[name="ga-measurement-id"]')?.getAttribute('content')?.trim();
+    const metaTag = document
+      .querySelector('meta[name="ga-measurement-id"]')
+      ?.getAttribute('content')
+      ?.trim();
     if (metaTag) return metaTag;
   }
   // No hardcoded ID here: the default property lives in public/ga.js so there
@@ -38,9 +41,11 @@ export const initAnalytics = (): void => {
 
   // Always ensure dataLayer and gtag are safely declared
   window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function (...args: unknown[]) {
-    window.dataLayer?.push(args);
-  };
+  window.gtag =
+    window.gtag ||
+    function (...args: unknown[]) {
+      window.dataLayer?.push(args);
+    };
 
   if (!measurementId) {
     // No build-time override — load the shared default loader (public/ga.js).
@@ -140,7 +145,11 @@ export const trackSafeZoneToggled = (enabled: boolean, workId?: string): void =>
   });
 };
 
-export const trackPackageEstimated = (planId: string, durationChoice: string, assetsChoice: string): void => {
+export const trackPackageEstimated = (
+  planId: string,
+  durationChoice: string,
+  assetsChoice: string
+): void => {
   trackEvent('package_estimated', {
     plan_id: planId,
     duration_choice: durationChoice,

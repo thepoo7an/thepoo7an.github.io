@@ -42,14 +42,20 @@ export interface PlatformHighlight {
   hasVerifiedMostViewedCount: boolean;
 }
 
-const MEDIA_BASE_URL = (import.meta.env.VITE_MEDIA_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+const MEDIA_BASE_URL =
+  (import.meta.env.VITE_MEDIA_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '';
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 
 export function resolveMediaUrl(path?: string): string | undefined {
   if (!path) return undefined;
-  if (!MEDIA_BASE_URL || path.startsWith('http://') || path.startsWith('https://')) {
+  if (path.startsWith('http://') || path.startsWith('https://')) {
     return path;
   }
-  return path.replace(/^\.\//, `${MEDIA_BASE_URL}/`);
+  if (MEDIA_BASE_URL) {
+    return path.replace(/^\.\//, `${MEDIA_BASE_URL}/`);
+  }
+  // Root-absolute URLs work from both `/` and `/en/` (localized prerender).
+  return path.replace(/^\.\//, `${BASE_PATH}/`);
 }
 
 function normalizeWorkItem(item: WorkItem): WorkItem {
@@ -88,7 +94,20 @@ export function formatShortDate(iso?: string, isEn = false): string {
   const year = d.getUTCFullYear();
   const month = d.getUTCMonth() + 1;
   const day = d.getUTCDate();
-  const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthsEn = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   if (isEn) {
     return `${monthsEn[month - 1]} ${day}, ${year}`;
   }
@@ -435,11 +454,9 @@ export function instagramReelToWorkItem(
     category: 'reels',
     platform: 'instagram',
     videoSrc: reel.localVideoUrl || existing?.videoSrc,
-    primarySrc: reel.thumbnailUrl || existing?.primarySrc || './images/portfolio/instagram/DbgAe6cNsdr.webp',
-    fallbacks: [
-      reel.fallbackThumbnailUrl || '',
-      ...(existing?.fallbacks || []),
-    ].filter(Boolean),
+    primarySrc:
+      reel.thumbnailUrl || existing?.primarySrc || './images/portfolio/instagram/DbgAe6cNsdr.webp',
+    fallbacks: [reel.fallbackThumbnailUrl || '', ...(existing?.fallbacks || [])].filter(Boolean),
     labelFa: reel.title || existing?.labelFa || bilingual.fa,
     labelEn: reel.titleEn || existing?.labelEn || bilingual.en,
     specFa: existing?.specFa || 'تایپوگرافی لیریک و ادیت موزیک',
@@ -573,8 +590,7 @@ export function buildPlatformHighlights(
     if (tb !== ta) return tb - ta;
     return compareMediaIds(a.mediaId, b.mediaId);
   });
-  const latestIgReel =
-    igReels.find((r) => r.code === instagramData.latestReelId) || igByLatest[0];
+  const latestIgReel = igReels.find((r) => r.code === instagramData.latestReelId) || igByLatest[0];
 
   const igWithViews = igReels.filter((r) => typeof r.viewCount === 'number' && r.viewCount > 0);
   const hasVerifiedIgViews = igWithViews.length > 0;
@@ -585,11 +601,7 @@ export function buildPlatformHighlights(
   // 2. YouTube Latest & Most-Viewed
   const ytPool: YouTubeVideoEntry[] = [];
   const ytSeen = new Set<string>();
-  for (const candidate of [
-    youtubeData,
-    youtubeData.mostViewed,
-    ...(youtubeData.videos || []),
-  ]) {
+  for (const candidate of [youtubeData, youtubeData.mostViewed, ...(youtubeData.videos || [])]) {
     if (candidate && candidate.videoId && !ytSeen.has(candidate.videoId)) {
       ytSeen.add(candidate.videoId);
       ytPool.push(candidate);
@@ -659,7 +671,8 @@ export function buildPlatformHighlights(
       mostViewed: mostViewedYt?.videoId
         ? youtubeEntryToWorkItem(mostViewedYt, 'most-viewed')
         : { ...staticFallback('youtube'), showcaseRole: 'most-viewed' },
-      hasVerifiedMostViewedCount: typeof mostViewedYt?.viewCount === 'number' && mostViewedYt.viewCount > 0,
+      hasVerifiedMostViewedCount:
+        typeof mostViewedYt?.viewCount === 'number' && mostViewedYt.viewCount > 0,
     },
     {
       platform: 'tiktok',
@@ -671,7 +684,8 @@ export function buildPlatformHighlights(
       mostViewed: mostViewedTt
         ? tiktokVideoToWorkItem(mostViewedTt, 'most-viewed')
         : { ...staticFallback('tiktok'), showcaseRole: 'most-viewed' },
-      hasVerifiedMostViewedCount: typeof mostViewedTt?.viewCount === 'number' && mostViewedTt.viewCount > 0,
+      hasVerifiedMostViewedCount:
+        typeof mostViewedTt?.viewCount === 'number' && mostViewedTt.viewCount > 0,
     },
   ];
 }
@@ -718,10 +732,9 @@ export function buildMergedWorkItems(
     const ytMeta = ytStatsById.get(baseItem.id);
     const ttMeta = ttStatsById.get(baseItem.id);
 
-    const fallbackExtra = [
-      ttMeta?.thumbnailUrl || '',
-      ytMeta?.thumbnailUrl || '',
-    ].filter((url) => Boolean(url) && !baseItem.fallbacks.includes(url));
+    const fallbackExtra = [ttMeta?.thumbnailUrl || '', ytMeta?.thumbnailUrl || ''].filter(
+      (url) => Boolean(url) && !baseItem.fallbacks.includes(url)
+    );
 
     merged.push({
       ...baseItem,
@@ -734,7 +747,8 @@ export function buildMergedWorkItems(
         resolveMediaUrl(ytMeta?.localThumbnailUrl) ||
         ytMeta?.thumbnailUrl ||
         '',
-      fallbacks: fallbackExtra.length > 0 ? [...baseItem.fallbacks, ...fallbackExtra] : baseItem.fallbacks,
+      fallbacks:
+        fallbackExtra.length > 0 ? [...baseItem.fallbacks, ...fallbackExtra] : baseItem.fallbacks,
       viewCount: ytMeta?.viewCount ?? ttMeta?.viewCount ?? baseItem.viewCount,
       publishedAt:
         ytMeta?.publishedAt ??

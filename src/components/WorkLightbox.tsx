@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  X,
-  Film,
-  ExternalLink,
-  ChevronLeft,
-  ChevronRight,
-  PenLine,
-  Loader2,
-} from 'lucide-react';
+import { X, Film, ExternalLink, ChevronLeft, ChevronRight, PenLine, Loader2 } from 'lucide-react';
 import { WorkItem, formatViewCount } from '../data/works';
 import { trackWorkPreview } from '../utils/analytics';
 
@@ -46,9 +38,7 @@ export const WorkLightbox: React.FC<WorkLightboxProps> = ({
   const [videoFailed, setVideoFailed] = useState(false);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  const currentIndex = activeItem
-    ? items.findIndex((entry) => entry.id === activeItem.id)
-    : -1;
+  const currentIndex = activeItem ? items.findIndex((entry) => entry.id === activeItem.id) : -1;
   const hasGallery = items.length > 1 && currentIndex !== -1 && Boolean(onSelectItem);
 
   const goToRelative = (delta: -1 | 1) => {
@@ -103,11 +93,7 @@ export const WorkLightbox: React.FC<WorkLightboxProps> = ({
       if (e.key === 'Tab' && lightboxModalRef.current) {
         const focusables = Array.from(
           lightboxModalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-        ).filter(
-          (el) =>
-            !el.hasAttribute('disabled') &&
-            el.offsetParent !== null
-        );
+        ).filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
         if (focusables.length === 0) return;
 
         const first = focusables[0];
@@ -195,16 +181,10 @@ export const WorkLightbox: React.FC<WorkLightboxProps> = ({
             {typeof activeItem.viewCount === 'number' && activeItem.viewCount > 0
               ? ` · ${formatViewCount(activeItem.viewCount, isEn)}`
               : ''}
-            {hasLocalVideo
-              ? isEn
-                ? ' · Direct Master'
-                : ' · پخش مستقیم بدون VPN'
-              : ''}
+            {hasLocalVideo ? (isEn ? ' · Direct Master' : ' · پخش مستقیم بدون VPN') : ''}
             {hasGallery ? ` · ${currentIndex + 1}/${items.length}` : ''}
           </p>
-          <h3 className="text-sm sm:text-base font-bold text-white truncate">
-            {itemTitle}
-          </h3>
+          <h3 className="text-sm sm:text-base font-bold text-white truncate">{itemTitle}</h3>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -365,9 +345,7 @@ export const WorkLightbox: React.FC<WorkLightboxProps> = ({
             rel="noopener noreferrer"
             className="min-h-[44px] px-4 py-2 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors active:scale-95 whitespace-nowrap"
           >
-            <span>
-              {isEn ? `Open on ${platformName}` : `مشاهده در ${platformName}`}
-            </span>
+            <span>{isEn ? `Open on ${platformName}` : `مشاهده در ${platformName}`}</span>
             <ExternalLink className="size-3.5" aria-hidden="true" />
           </a>
         )}

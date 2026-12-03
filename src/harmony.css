@@ -33,8 +33,8 @@
   --brand-instagram-to: #fcb045;
 }
 
-html[data-theme="light"],
-[data-appearance="light"] {
+html[data-theme='light'],
+[data-appearance='light'] {
   --shadow-sm: 0 1px 2px 0 rgba(9, 9, 11, 0.05);
   --shadow-md: 0 8px 24px -4px rgba(9, 9, 11, 0.08);
   --shadow-lg: 0 20px 48px -8px rgba(9, 9, 11, 0.12);

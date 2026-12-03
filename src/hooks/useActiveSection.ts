@@ -1,12 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export type PageSectionId =
-  | ''
-  | 'portfolio'
-  | 'services'
-  | 'workflow'
-  | 'pricing'
-  | 'faq';
+export type PageSectionId = '' | 'portfolio' | 'services' | 'workflow' | 'pricing' | 'faq';
 
 const SECTION_IDS: Exclude<PageSectionId, ''>[] = [
   'portfolio',
