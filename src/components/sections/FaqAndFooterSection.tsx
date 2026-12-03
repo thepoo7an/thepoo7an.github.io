@@ -1,6 +1,7 @@
 import { ChevronDown, Send, Camera, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FAQS } from "../FAQ";
+import { trackContactClick } from "../../utils/analytics";
 
 export interface FaqAndFooterSectionProps {
   isEn: boolean;
@@ -23,7 +24,7 @@ export function FaqAndFooterSection({
         className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start scroll-mt-24"
       >
         <div className="lg:col-span-4 flex flex-col gap-3">
-          <p className="text-xs font-semibold text-primary">
+          <p className="text-xs font-semibold text-primary-text">
             {isEn ? "FAQ" : "سؤالات متداول"}
           </p>
           <h2 className="font-bold text-2xl sm:text-3xl text-foreground tracking-tight">
@@ -39,7 +40,8 @@ export function FaqAndFooterSection({
               href="https://t.me/thepoo7an"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline underline-offset-4 min-h-[44px]"
+              onClick={() => trackContactClick('telegram')}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-text hover:underline underline-offset-4 min-h-[44px]"
             >
               <Send className="size-4" aria-hidden="true" />
               <span>
@@ -57,8 +59,9 @@ export function FaqAndFooterSection({
                 <button
                   type="button"
                   onClick={() => onToggleFaq(faq.id)}
-                  className="w-full flex items-center justify-between gap-4 py-5 text-start font-semibold text-foreground min-h-[56px] hover:text-primary transition-colors"
+                  className="w-full flex items-center justify-between gap-4 py-5 text-start font-semibold text-foreground min-h-[56px] hover:text-primary-text transition-colors"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${faq.id}`}
                 >
                   <span className="text-sm sm:text-base">
                     {isEn ? faq.qEn : faq.qFa}
@@ -66,15 +69,17 @@ export function FaqAndFooterSection({
                   <ChevronDown
                     aria-hidden="true"
                     className={`size-5 text-muted-foreground transition-transform duration-200 shrink-0 ${
-                      isOpen ? "rotate-180 text-primary" : ""
+                      isOpen ? "rotate-180 text-primary-text" : ""
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="pb-5 text-muted-foreground text-start text-sm sm:text-[15px] leading-relaxed">
-                    {isEn ? faq.aEn : faq.aFa}
-                  </div>
-                )}
+                <div
+                  id={`faq-answer-${faq.id}`}
+                  hidden={!isOpen}
+                  className="pb-5 text-muted-foreground text-start text-sm sm:text-[15px] leading-relaxed"
+                >
+                  {isEn ? faq.aEn : faq.aFa}
+                </div>
               </div>
             );
           })}
@@ -89,7 +94,7 @@ export function FaqAndFooterSection({
       >
         <div className="rounded-2xl bg-card border border-border p-6 sm:p-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="flex flex-col gap-2 max-w-xl text-start">
-            <p className="text-xs font-semibold text-primary">
+            <p className="text-xs font-semibold text-primary-text">
               {isEn ? "Start Your Release" : "شروع پروژه جدید"}
             </p>
             <h2 className="font-bold text-2xl sm:text-3xl text-foreground tracking-tight">
@@ -107,6 +112,7 @@ export function FaqAndFooterSection({
           <div className="flex flex-wrap items-center gap-3 shrink-0 w-full md:w-auto">
             <a
               href={isEn ? "./order.html?lang=en" : "./order.html"}
+              onClick={() => trackContactClick('order_page')}
               className="font-semibold rounded-xl bg-primary text-primary-foreground px-6 min-h-[48px] inline-flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all text-sm w-full sm:w-auto whitespace-nowrap"
             >
               <span>
@@ -118,6 +124,7 @@ export function FaqAndFooterSection({
               href="https://t.me/thepoo7an"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackContactClick('telegram')}
               className="font-medium rounded-xl bg-secondary hover:bg-accent border border-border text-foreground px-5 min-h-[48px] inline-flex items-center justify-center gap-2 active:scale-95 transition-colors text-sm flex-1 sm:flex-initial whitespace-nowrap"
             >
               <Send className="size-4 text-telegram" aria-hidden="true" />
@@ -127,6 +134,7 @@ export function FaqAndFooterSection({
               href="https://www.instagram.com/thepoo7an"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackContactClick('instagram')}
               className="font-medium rounded-xl bg-secondary hover:bg-accent border border-border text-foreground px-5 min-h-[48px] inline-flex items-center justify-center gap-2 active:scale-95 transition-colors text-sm flex-1 sm:flex-initial whitespace-nowrap"
             >
               <Camera className="size-4" aria-hidden="true" />

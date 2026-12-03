@@ -18,7 +18,7 @@ export function PricingSection({
       className="flex flex-col gap-6 sm:gap-8 scroll-mt-24"
     >
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-semibold text-primary">
+        <p className="text-xs font-semibold text-primary-text">
           {isEn ? "Pricing" : "تعرفه‌ها و بسته‌ها"}
         </p>
         <h2 className="font-bold text-2xl sm:text-4xl text-foreground tracking-tight">
@@ -65,7 +65,7 @@ export function PricingSection({
             <ul className="text-sm text-muted-foreground flex flex-col gap-2.5 list-none p-0">
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -76,7 +76,7 @@ export function PricingSection({
               </li>
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -85,7 +85,7 @@ export function PricingSection({
               </li>
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -109,7 +109,7 @@ export function PricingSection({
         <article className="rounded-2xl bg-card text-card-foreground border-2 border-primary p-6 sm:p-7 flex flex-col justify-between h-full gap-6 shadow-token-md">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-primary">
+              <span className="text-xs font-semibold text-primary-text">
                 {isEn ? "Most Popular" : "محبوب‌ترین انتخاب"}
               </span>
               <h3 className="font-bold text-xl text-foreground">
@@ -126,7 +126,7 @@ export function PricingSection({
               <strong className="tabular-nums text-2xl sm:text-3xl font-extrabold text-foreground">
                 {isEn ? "From 300,000 Tomans" : "از ۳۰۰٬۰۰۰ تومان"}
               </strong>
-              <span className="text-xs text-primary font-medium">
+              <span className="text-xs text-primary-text font-medium">
                 {isEn
                   ? "Turnaround: 2 to 3 business days"
                   : "تحویل ۲ تا ۳ روز کاری"}
@@ -136,7 +136,7 @@ export function PricingSection({
             <ul className="text-sm text-foreground flex flex-col gap-2.5 list-none p-0">
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -147,7 +147,7 @@ export function PricingSection({
               </li>
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -158,7 +158,7 @@ export function PricingSection({
               </li>
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -206,7 +206,7 @@ export function PricingSection({
             <ul className="text-sm text-muted-foreground flex flex-col gap-2.5 list-none p-0">
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -217,7 +217,7 @@ export function PricingSection({
               </li>
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -228,7 +228,7 @@ export function PricingSection({
               </li>
               <li className="flex items-center gap-2.5">
                 <Check
-                  className="size-4 text-primary shrink-0"
+                  className="size-4 text-primary-text shrink-0"
                   aria-hidden="true"
                 />
                 <span>

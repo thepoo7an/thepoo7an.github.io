@@ -2,6 +2,7 @@ import React from 'react';
 import { Play, Sparkles, Tag, PenLine, HelpCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useActiveSection } from '../hooks/useActiveSection';
+import { trackContactClick } from '../utils/analytics';
 
 export const MobileTabBar: React.FC = () => {
   const { isEn } = useLanguage();
@@ -23,7 +24,7 @@ export const MobileTabBar: React.FC = () => {
         aria-current={isPortfolioActive ? 'location' : undefined}
         className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium transition-colors active:scale-95 ${
           isPortfolioActive
-            ? 'text-primary font-semibold'
+            ? 'text-primary-text font-semibold'
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >
@@ -36,7 +37,7 @@ export const MobileTabBar: React.FC = () => {
         aria-current={isServicesActive ? 'location' : undefined}
         className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium transition-colors active:scale-95 ${
           isServicesActive
-            ? 'text-primary font-semibold'
+            ? 'text-primary-text font-semibold'
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >
@@ -46,6 +47,7 @@ export const MobileTabBar: React.FC = () => {
 
       <a
         href={isEn ? './order.html?lang=en' : './order.html'}
+        onClick={() => trackContactClick('sticky_cta')}
         className="flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-token-sm transition-transform active:scale-95 mx-0.5"
       >
         <PenLine className="size-[18px]" aria-hidden="true" />
@@ -57,7 +59,7 @@ export const MobileTabBar: React.FC = () => {
         aria-current={isPricingActive ? 'location' : undefined}
         className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium transition-colors active:scale-95 ${
           isPricingActive
-            ? 'text-primary font-semibold'
+            ? 'text-primary-text font-semibold'
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >
@@ -70,7 +72,7 @@ export const MobileTabBar: React.FC = () => {
         aria-current={isFaqActive ? 'location' : undefined}
         className={`flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl text-xs font-medium transition-colors active:scale-95 ${
           isFaqActive
-            ? 'text-primary font-semibold'
+            ? 'text-primary-text font-semibold'
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >

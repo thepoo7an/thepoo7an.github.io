@@ -37,6 +37,21 @@ const KNOWN_VIDEO_IDS = [
   '7538707506441342263',
 ];
 
+// Static portfolio items curated in src/data/works.ts — always cache local
+// covers for these so curated cards never depend on expiring CDN URLs.
+const STATIC_PORTFOLIO_IDS = [
+  '7705018203021315341',
+  '7699913496716152078',
+  '7677497326079970573',
+  '7549569804462476558',
+  '7601941689380408590',
+  '7657172874528328973',
+  '7649831737417157902',
+  '7648725433076223245',
+  '7649444431690517773',
+  '7541129421323783479',
+];
+
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
@@ -342,9 +357,17 @@ async function ensureLocalTikTokThumb(video) {
   const topViewedSorted = [...rawVideos].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
   const rawMostViewed = topViewedSorted[0] || null;
 
-  // Cache local WebP thumbnails for latest, mostViewed, recent, and top-performing videos
+  // Cache local WebP thumbnails for latest, mostViewed, recent, top-performing,
+  // and all statically curated portfolio videos.
   const cacheTargetsMap = new Map();
-  for (const candidate of [rawLatest, rawMostViewed, ...rawVideos.slice(0, 6), ...topViewedSorted.slice(0, 6)]) {
+  const staticIdSet = new Set(STATIC_PORTFOLIO_IDS);
+  for (const candidate of [
+    rawLatest,
+    rawMostViewed,
+    ...rawVideos.slice(0, 6),
+    ...topViewedSorted.slice(0, 6),
+    ...rawVideos.filter((v) => staticIdSet.has(v.id)),
+  ]) {
     if (candidate && candidate.id && !cacheTargetsMap.has(candidate.id)) {
       cacheTargetsMap.set(candidate.id, candidate);
     }

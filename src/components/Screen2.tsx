@@ -27,6 +27,7 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { useActiveSection } from "../hooks/useActiveSection";
+import { trackContactClick, trackWorkPreview } from "../utils/analytics";
 import {
   WorkItem,
   FEATURED_REELS,
@@ -162,6 +163,7 @@ export default function Screen2() {
   }, [isMenuOpen]);
 
   const openLightbox = (item: WorkItem) => {
+    trackWorkPreview(item.id, 'lightbox');
     setActiveLightboxItem(item);
   };
 
@@ -198,16 +200,20 @@ export default function Screen2() {
   const handlePortfolioScroll = (e: UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
     const scrollLeft = Math.abs(target.scrollLeft);
-    const cardWidth = target.scrollWidth / (filteredWorks.length || 1);
-    const index = Math.round(scrollLeft / (cardWidth || 1));
+    // Measure the real card step (card width + 14px flex gap) instead of
+    // dividing total scrollWidth, which drifts with padding and gaps.
+    const firstCard = target.firstElementChild as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 14 : target.scrollWidth / (filteredWorks.length || 1);
+    const index = Math.round(scrollLeft / (step || 1));
     setActiveWorkIndex(Math.min(filteredWorks.length - 1, Math.max(0, index)));
   };
 
   const handlePricingScroll = (e: UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
     const scrollLeft = Math.abs(target.scrollLeft);
-    const cardWidth = target.scrollWidth / 3;
-    const index = Math.round(scrollLeft / (cardWidth || 1));
+    const firstCard = target.firstElementChild as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 14 : target.scrollWidth / 3;
+    const index = Math.round(scrollLeft / (step || 1));
     setActivePriceIndex(Math.min(2, Math.max(0, index)));
   };
 
@@ -315,6 +321,7 @@ export default function Screen2() {
 
               <a
                 href={isEn ? "./order.html?lang=en" : "./order.html"}
+                onClick={() => trackContactClick('order_page')}
                 className="hidden sm:inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity active:scale-95 whitespace-nowrap shrink-0"
               >
                 {isEn ? "Get Project Estimate" : "دریافت برآورد پروژه"}
@@ -426,12 +433,12 @@ export default function Screen2() {
                       onClick={() => setIsMenuOpen(false)}
                       className={`rounded-xl px-4 min-h-[48px] flex items-center gap-3 transition-colors font-medium text-base ${
                         isActive
-                          ? "bg-secondary text-primary font-semibold"
+                          ? "bg-secondary text-primary-text font-semibold"
                           : "text-foreground hover:bg-secondary"
                       }`}
                     >
                       <Icon
-                        className="size-4 text-primary shrink-0"
+                        className="size-4 text-primary-text shrink-0"
                         aria-hidden="true"
                       />
                       <span>{isEn ? item.labelEn : item.labelFa}</span>
@@ -443,7 +450,10 @@ export default function Screen2() {
               <div className="pt-3 border-t border-border flex flex-col gap-2.5">
                 <a
                   href={isEn ? "./order.html?lang=en" : "./order.html"}
-                  onClick={() => setIsMenuOpen(false)}
+                  onClick={() => {
+                    trackContactClick('order_page');
+                    setIsMenuOpen(false);
+                  }}
                   className="font-semibold rounded-xl bg-primary text-primary-foreground text-center min-h-[48px] px-6 flex items-center justify-center active:scale-95 transition-all text-sm gap-2"
                 >
                   <span>
@@ -457,6 +467,7 @@ export default function Screen2() {
                     href="https://t.me/thepoo7an"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackContactClick('telegram')}
                     className="font-medium rounded-xl bg-telegram text-white min-h-[44px] flex items-center justify-center gap-2 text-xs active:scale-95"
                   >
                     <Send className="size-3.5" aria-hidden="true" />
@@ -466,6 +477,7 @@ export default function Screen2() {
                     href="https://www.instagram.com/thepoo7an"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackContactClick('instagram')}
                     className="font-medium rounded-xl bg-instagram-gradient text-white min-h-[44px] flex items-center justify-center gap-2 text-xs active:scale-95"
                   >
                     <Camera className="size-3.5" aria-hidden="true" />
@@ -543,6 +555,7 @@ export default function Screen2() {
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
                     href={isEn ? "./order.html?lang=en" : "./order.html"}
+                    onClick={() => trackContactClick('order_page')}
                     className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-xl bg-primary text-primary-foreground text-sm sm:text-base font-semibold hover:opacity-90 transition-all active:scale-95 shadow-token-md whitespace-nowrap"
                   >
                     <span>
@@ -562,6 +575,7 @@ export default function Screen2() {
                     href="https://t.me/thepoo7an"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackContactClick('telegram')}
                     dir="ltr"
                     className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
                   >

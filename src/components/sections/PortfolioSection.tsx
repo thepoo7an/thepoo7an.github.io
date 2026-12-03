@@ -5,8 +5,10 @@ import {
   PlatformHighlight,
   formatViewCount,
   formatShortDate,
+  toPersianDigits,
 } from "../../data/works";
 import { YouTubeIcon, WorkThumbnail } from "../PortfolioMedia";
+import { trackContactClick } from "../../utils/analytics";
 
 export type PlatformFilter = "all" | "instagram" | "youtube" | "tiktok";
 
@@ -48,7 +50,7 @@ export function PortfolioSection({
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-primary">
+          <p className="text-xs font-semibold text-primary-text">
             {isEn ? "Selected Works · 3 Platforms" : "منتخب آثار در ۳ پلتفرم"}
           </p>
           <h2 className="font-bold text-2xl sm:text-4xl text-foreground tracking-tight">
@@ -69,6 +71,7 @@ export function PortfolioSection({
             href="https://www.instagram.com/thepoo7an"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackContactClick('instagram')}
             className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-foreground transition-colors whitespace-nowrap"
           >
             <Camera className="size-4" aria-hidden="true" />
@@ -78,6 +81,7 @@ export function PortfolioSection({
             href="https://www.youtube.com/@thepoo7an"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackContactClick('youtube')}
             className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-foreground transition-colors whitespace-nowrap"
           >
             <YouTubeIcon className="size-4 text-red-500" />
@@ -87,6 +91,7 @@ export function PortfolioSection({
             href="https://www.tiktok.com/@thepoo7an"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackContactClick('tiktok')}
             className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-foreground transition-colors whitespace-nowrap"
           >
             <Film className="size-4" aria-hidden="true" />
@@ -144,7 +149,7 @@ export function PortfolioSection({
                   <div className="flex items-center gap-2 min-w-0">
                     {highlight.platform === "instagram" ? (
                       <Camera
-                        className="size-4 text-primary shrink-0"
+                        className="size-4 text-primary-text shrink-0"
                         aria-hidden="true"
                       />
                     ) : highlight.platform === "youtube" ? (
@@ -233,7 +238,7 @@ export function PortfolioSection({
                             <span
                               className={
                                 role === "latest"
-                                  ? "font-semibold text-primary"
+                                  ? "font-semibold text-primary-text"
                                   : "font-semibold text-foreground"
                               }
                             >
@@ -253,7 +258,7 @@ export function PortfolioSection({
                               </>
                             )}
                           </div>
-                          <span className="text-xs sm:text-[13px] font-bold text-foreground leading-snug line-clamp-2 group-hover/slot:text-primary transition-colors">
+                          <span className="text-xs sm:text-[13px] font-bold text-foreground leading-snug line-clamp-2 group-hover/slot:text-primary-text transition-colors">
                             {slotTitle}
                           </span>
                         </div>
@@ -270,7 +275,7 @@ export function PortfolioSection({
       {/* Interactive Segmented Platform Filter */}
       <div
         className="inline-flex flex-wrap items-center gap-1 p-1 bg-secondary border border-border rounded-xl w-fit"
-        role="tablist"
+        role="group"
         aria-label={isEn ? "Filter by platform" : "فیلتر بر اساس پلتفرم"}
       >
         {(
@@ -306,8 +311,7 @@ export function PortfolioSection({
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => onChangeFilter(tab.id)}
               className={`min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 active:scale-95 ${
                 isActive
@@ -381,7 +385,7 @@ export function PortfolioSection({
                     {item.showcaseRole === "latest" && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-semibold text-primary">
+                        <span className="font-semibold text-primary-text">
                           {isEn ? "Latest" : "آخرین آپلود"}
                         </span>
                       </>
@@ -404,7 +408,7 @@ export function PortfolioSection({
                     {hasLocalVideo && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span className="text-emerald-700 dark:text-emerald-400 font-medium">
                           {isEn ? "Direct Play" : "پخش مستقیم"}
                         </span>
                       </>
@@ -428,7 +432,7 @@ export function PortfolioSection({
                 <button
                   type="button"
                   onClick={() => onOpenLightbox(item)}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors active:scale-95 whitespace-nowrap"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-foreground hover:text-primary-text transition-colors active:scale-95 whitespace-nowrap"
                 >
                   <Play className="size-3.5 fill-current" aria-hidden="true" />
                   <span>{isEn ? "Watch" : "پخش ویدیو"}</span>
@@ -439,6 +443,7 @@ export function PortfolioSection({
                     href={item.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackContactClick(item.platform)}
                     className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
                   >
                     <span>
@@ -457,13 +462,19 @@ export function PortfolioSection({
         })}
       </div>
 
-      {/* Mobile Carousel Indicator Dots */}
-      <div className="carousel-dots md:hidden" aria-hidden="true">
-        {filteredWorks.slice(0, 6).map((_, i, arr) => {
-          const clampedActive = Math.min(arr.length - 1, activeWorkIndex);
-          return <span key={i} className={clampedActive === i ? "active" : ""} />;
-        })}
-      </div>
+      {/* Mobile Carousel Position Counter (accurate for any item count) */}
+      {filteredWorks.length > 1 && (
+        <div
+          className="carousel-dots md:hidden text-xs font-medium text-muted-foreground tabular-nums"
+          aria-hidden="true"
+        >
+          {isEn
+            ? `${Math.min(activeWorkIndex + 1, filteredWorks.length)} / ${filteredWorks.length}`
+            : toPersianDigits(
+                `${Math.min(activeWorkIndex + 1, filteredWorks.length)} / ${filteredWorks.length}`
+              )}
+        </div>
+      )}
     </section>
   );
 }

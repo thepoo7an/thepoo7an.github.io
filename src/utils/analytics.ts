@@ -26,7 +26,9 @@ export const getMeasurementId = (): string => {
     const metaTag = document.querySelector('meta[name="ga-measurement-id"]')?.getAttribute('content')?.trim();
     if (metaTag) return metaTag;
   }
-  return 'G-DR4R3304S3';
+  // No hardcoded ID here: the default property lives in public/ga.js so there
+  // is exactly one source of truth (see README — GA4 Setup).
+  return '';
 };
 
 export const initAnalytics = (): void => {
@@ -41,10 +43,21 @@ export const initAnalytics = (): void => {
   };
 
   if (!measurementId) {
+    // No build-time override — load the shared default loader (public/ga.js).
+    // It is a no-op when its DEFAULT_ID is empty, so analytics can be fully
+    // disabled from a single place.
     isInitialized = true;
+    if (!document.querySelector('script[data-ga-default]')) {
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `${base}/ga.js`;
+      script.setAttribute('data-ga-default', 'true');
+      document.head.appendChild(script);
+    }
     if (import.meta.env.DEV) {
       console.info(
-        '[Analytics] Google Analytics is ready. Set VITE_GA_MEASUREMENT_ID in .env or via GitHub Actions secret to activate live reporting.'
+        '[Analytics] Using default GA loader (public/ga.js). Set VITE_GA_MEASUREMENT_ID to override, or empty DEFAULT_ID in ga.js to disable.'
       );
     }
     return;
@@ -61,7 +74,6 @@ export const initAnalytics = (): void => {
     window.gtag('js', new Date());
     window.gtag('config', measurementId, {
       send_page_view: true,
-      anonymize_ip: true,
     });
   }
 

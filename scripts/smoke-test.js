@@ -207,4 +207,40 @@ for (const relPath of ['src/data/tiktok.json', 'public/data/tiktok.json']) {
 }
 console.log('✅ PASS: TikTok data feeds verified for strict @thepoo7an ownership');
 
+// Test 9: Static TikTok portfolio covers must match their video ids
+const worksSource = fs.readFileSync(path.join(rootDir, 'src', 'data', 'works.ts'), 'utf8');
+const tiktokEntryRegex = /id: 'tiktok-(\d+)'[\s\S]*?primarySrc: '([^']*)'/g;
+let coverMismatch = 0;
+for (const match of worksSource.matchAll(tiktokEntryRegex)) {
+  const [, videoId, primarySrc] = match;
+  if (!primarySrc || !primarySrc.includes('/tiktok/')) continue; // feed-resolved covers are fine
+  const baseName = path.parse(primarySrc).name;
+  if (baseName !== videoId) {
+    console.error(`❌ FAIL: Static TikTok item ${videoId} uses mismatched cover "${baseName}"`);
+    coverMismatch++;
+  }
+}
+if (coverMismatch > 0) process.exit(1);
+console.log('✅ PASS: Static TikTok covers match their video ids (no cross-video covers)');
+
+// Test 10: Shared GA loader — single source of truth, no hardcoded gtag in static pages
+const gaLoaderPath = path.join(distDir, 'ga.js');
+if (!fs.existsSync(gaLoaderPath)) {
+  console.error('❌ FAIL: dist/ga.js (shared GA4 loader) missing');
+  process.exit(1);
+}
+const orderHtmlForGa = fs.readFileSync(orderHtmlPath, 'utf8');
+const notFoundForGa = fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath, 'utf8') : '';
+for (const [label, content] of [['order.html', orderHtmlForGa], ['404.html', notFoundForGa]]) {
+  if (!content.includes('ga.js')) {
+    console.error(`❌ FAIL: dist/${label} does not reference the shared ga.js loader`);
+    process.exit(1);
+  }
+  if (content.includes('googletagmanager.com/gtag/js?id=')) {
+    console.error(`❌ FAIL: dist/${label} contains a hardcoded gtag script (use ga.js instead)`);
+    process.exit(1);
+  }
+}
+console.log('✅ PASS: Shared GA loader present; static pages free of hardcoded gtag snippets');
+
 console.log('🎉 All Smoke Tests Passed Successfully!');

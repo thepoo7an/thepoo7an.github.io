@@ -34,8 +34,8 @@ export async function fetchLiveYouTubeRelease(): Promise<YouTubeVideoData | null
   try {
     // 1. First attempt to check the static JSON hosted on GitHub Pages (cache-busted)
     const base = import.meta.env.BASE_URL || '/';
-    const jsonPath = `${base.replace(/\/$/, '')}/data/latest-youtube.json?t=${Date.now()}`;
-    const localRes = await fetch(jsonPath, { cache: 'no-store' });
+    const jsonPath = `${base.replace(/\/$/, '')}/data/latest-youtube.json`;
+    const localRes = await fetch(jsonPath, { cache: 'no-cache' });
     if (localRes.ok) {
       const data = await localRes.json();
       if (data && data.videoId) {

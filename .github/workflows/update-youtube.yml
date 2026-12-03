@@ -1,4 +1,4 @@
-name: Auto-Sync YouTube & TikTok Channels
+name: Auto-Sync Social Feeds
 
 on:
   schedule:
@@ -14,12 +14,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
+          cache: 'npm'
+
+      # Required so `sharp` is available for WebP cover generation in fetch scripts.
+      # Without this, scripts silently fall back to raw full-size JPG thumbnails.
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Fetch latest video from YouTube RSS
         continue-on-error: true
@@ -44,7 +50,10 @@ jobs:
           if ! git diff --staged --quiet; then
             echo "Changes detected in media feeds. Validating JSON integrity..."
             node -e "const fs = require('fs'); JSON.parse(fs.readFileSync('src/data/latest-youtube.json')); JSON.parse(fs.readFileSync('src/data/tiktok.json')); JSON.parse(fs.readFileSync('src/data/instagram.json'));"
-            git commit -m "chore(media): auto-sync multi-platform releases [skip ci]"
+            # NOTE: no [skip ci] here — the deploy workflow MUST run so the live
+            # GitHub Pages site actually receives the refreshed feeds and covers.
+            git commit -m "chore(media): auto-sync multi-platform releases"
+            git pull --rebase origin main
             git push
           else
             echo "No new media updates detected. Already up to date."

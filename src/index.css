@@ -14,6 +14,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted-bg);
@@ -44,6 +45,8 @@
   --popover-foreground: #f4f4f5;
   --primary: #2563eb;
   --primary-foreground: #ffffff;
+  /* Readable accent for small text (>=4.5:1 on obsidian surfaces) */
+  --primary-text: #3b82f6;
   --secondary: #141418;
   --secondary-foreground: #f4f4f5;
   --muted-bg: #121216;
@@ -70,6 +73,7 @@ html[data-theme="dark"],
   --popover-foreground: #f4f4f5;
   --primary: #2563eb;
   --primary-foreground: #ffffff;
+  --primary-text: #3b82f6;
   --secondary: #141418;
   --secondary-foreground: #f4f4f5;
   --muted-bg: #121216;
@@ -95,6 +99,7 @@ html[data-theme="light"],
   --popover-foreground: #09090b;
   --primary: #2563eb;
   --primary-foreground: #ffffff;
+  --primary-text: #2563eb;
   --secondary: #f4f4f5;
   --secondary-foreground: #09090b;
   --muted-bg: #f4f4f5;
@@ -136,6 +141,11 @@ body {
 ::selection {
   background: var(--primary);
   color: #ffffff;
+}
+
+/* English mode: switch body copy away from the Persian-first stack */
+body.lang-en {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
 }
 
 :where(h1, h2, h3, h4) {

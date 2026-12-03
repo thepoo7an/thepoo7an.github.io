@@ -98,7 +98,7 @@ export function ServicesAndWorkflowSection({
         className="flex flex-col gap-6 sm:gap-8 scroll-mt-24"
       >
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-primary">
+          <p className="text-xs font-semibold text-primary-text">
             {isEn ? "Studio Capabilities" : "خدمات تخصصی استودیو"}
           </p>
           <h2 className="font-bold text-2xl sm:text-4xl text-foreground tracking-tight">
@@ -120,7 +120,7 @@ export function ServicesAndWorkflowSection({
               className="bg-card p-6 sm:p-8 flex flex-col justify-between gap-4"
             >
               <div className="flex flex-col gap-2.5">
-                <span className="font-display tabular-nums text-xs font-bold text-primary">
+                <span className="font-display tabular-nums text-xs font-bold text-primary-text">
                   {svc.num}.
                 </span>
                 <h3 className="font-bold text-lg sm:text-xl text-foreground">
@@ -134,7 +134,7 @@ export function ServicesAndWorkflowSection({
               <div className="pt-1">
                 <a
                   href={`./order.html?plan=${svc.plan}${isEn ? "&lang=en" : ""}`}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-primary hover:underline underline-offset-4 active:scale-95 transition-transform"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-primary-text hover:underline underline-offset-4 active:scale-95 transition-transform"
                 >
                   <span>{isEn ? svc.ctaEn : svc.ctaFa}</span>
                   <ArrowIcon className="size-3.5" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function ServicesAndWorkflowSection({
         className="flex flex-col gap-6 sm:gap-8 scroll-mt-24"
       >
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-primary">
+          <p className="text-xs font-semibold text-primary-text">
             {isEn ? "Workflow" : "مراحل همکاری"}
           </p>
           <h2 className="font-bold text-2xl sm:text-4xl text-foreground tracking-tight">
@@ -170,7 +170,7 @@ export function ServicesAndWorkflowSection({
           {WORKFLOW_STEPS.map((item) => (
             <div key={item.step} className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <span className="font-display tabular-nums text-lg font-bold text-primary">
+                <span className="font-display tabular-nums text-lg font-bold text-primary-text">
                   {item.step}
                 </span>
                 <div className="h-px flex-1 bg-border" aria-hidden="true" />

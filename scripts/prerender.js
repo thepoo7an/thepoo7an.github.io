@@ -73,11 +73,11 @@ async function prerender() {
     // Ignore cleanup error
   }
 
-  // Auto-sync sitemap.xml lastmod with build date
+  // Auto-sync sitemap.xml lastmod with build date (dist only — never mutate
+  // source files during a build, so local working trees stay clean).
   try {
     const today = new Date().toISOString().split('T')[0];
     const sitemapPaths = [
-      path.join(rootDir, 'public', 'sitemap.xml'),
       path.join(rootDir, 'dist', 'sitemap.xml'),
     ];
     for (const p of sitemapPaths) {

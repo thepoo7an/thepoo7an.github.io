@@ -100,6 +100,9 @@ async function ensureLocalYouTubeThumb(entry) {
         sharpMod = (await import('sharp')).default;
       } catch {
         sharpMod = null;
+        console.warn(
+          'WARNING: sharp is not installed — saving raw JPG without portrait crop. Run `npm ci` before this script (CI sync workflow must install dependencies).'
+        );
       }
       if (sharpMod) {
         await sharpMod(buf).resize(640, 800, { fit: 'cover' }).webp({ quality: 84 }).toFile(webpAbs);

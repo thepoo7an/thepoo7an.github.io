@@ -9,6 +9,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { WorkItem, formatViewCount } from '../data/works';
+import { trackWorkPreview } from '../utils/analytics';
 
 export interface WorkLightboxProps {
   activeItem: WorkItem | null;
@@ -259,6 +260,8 @@ export const WorkLightbox: React.FC<WorkLightboxProps> = ({
               onWaiting={() => setIsVideoLoading(true)}
               onCanPlay={() => setIsVideoLoading(false)}
               onPlaying={() => setIsVideoLoading(false)}
+              onPlay={() => trackWorkPreview(activeItem.id, 'play')}
+              onPause={() => trackWorkPreview(activeItem.id, 'pause')}
               onError={() => {
                 setIsVideoLoading(false);
                 setVideoFailed(true);
@@ -270,7 +273,7 @@ export const WorkLightbox: React.FC<WorkLightboxProps> = ({
                 aria-live="polite"
                 className="pointer-events-none absolute top-3 start-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 border border-white/15 px-3 py-1.5 text-xs font-medium text-zinc-200 backdrop-blur-md"
               >
-                <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden="true" />
+                <Loader2 className="size-3.5 animate-spin text-primary-text" aria-hidden="true" />
                 <span>{isEn ? 'Loading video…' : 'در حال بارگذاری…'}</span>
               </div>
             )}

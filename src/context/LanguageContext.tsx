@@ -62,12 +62,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     } else {
       document.body.classList.remove('lang-en');
-      document.title = 'پویان کریمی | تایپوگرافی لیریک و ادیت ویدیویی موزیک — thepoo7an';
+      document.title = 'تایپوگرافی لیریک و ادیت موزیک | THEPOO7AN';
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
         metaDesc.setAttribute(
           'content',
-          'پویان کریمی (@thepoo7an) — متخصص تایپوگرافی لیریک موزیک، ادیت ویدیویی ریلز، موشن‌گرافی و تولید محتوای بصری موسیقی با خروجی 1080p و تحویل سریع.'
+          'سفارش تایپوگرافی لیریک موزیک، ادیت ویدیو با متن آهنگ و طراحی کاور موزیک — پویان کریمی (@thepoo7an).'
         );
       }
     }

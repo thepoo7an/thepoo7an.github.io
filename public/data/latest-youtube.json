@@ -8,7 +8,7 @@
   "watchUrl": "https://www.youtube.com/watch?v=Yc6vVpvMpms",
   "embedUrl": "https://www.youtube-nocookie.com/embed/Yc6vVpvMpms",
   "thumbnailUrl": "https://i.ytimg.com/vi/Yc6vVpvMpms/hqdefault.jpg",
-  "localThumbnailUrl": "./images/portfolio/youtube/Yc6vVpvMpms.jpg",
+  "localThumbnailUrl": "./images/portfolio/youtube/Yc6vVpvMpms.webp",
   "maxresThumbnailUrl": "https://i.ytimg.com/vi/Yc6vVpvMpms/maxresdefault.jpg",
   "publishedAt": "2026-11-25T15:51:47+00:00",
   "viewCount": 894,
@@ -23,7 +23,7 @@
     "publishedAt": "2026-06-05T15:25:10+00:00",
     "updatedAt": "2026-09-29T02:44:13+00:00",
     "viewCount": 1470,
-    "localThumbnailUrl": "./images/portfolio/youtube/B0WHzAR93bw.jpg"
+    "localThumbnailUrl": "./images/portfolio/youtube/B0WHzAR93bw.webp"
   },
   "videos": [
     {
@@ -37,7 +37,7 @@
       "publishedAt": "2026-11-25T15:51:47+00:00",
       "updatedAt": "2026-11-28T16:48:52+00:00",
       "viewCount": 894,
-      "localThumbnailUrl": "./images/portfolio/youtube/Yc6vVpvMpms.jpg"
+      "localThumbnailUrl": "./images/portfolio/youtube/Yc6vVpvMpms.webp"
     },
     {
       "videoId": "tU5XCWlE71o",
@@ -194,7 +194,7 @@
       "publishedAt": "2026-06-05T15:25:10+00:00",
       "updatedAt": "2026-09-29T02:44:13+00:00",
       "viewCount": 1470,
-      "localThumbnailUrl": "./images/portfolio/youtube/B0WHzAR93bw.jpg"
+      "localThumbnailUrl": "./images/portfolio/youtube/B0WHzAR93bw.webp"
     },
     {
       "videoId": "EmzX4NrnARs",
