@@ -282,9 +282,18 @@ git commit -m "chore(media): auto-sync multi-platform releases"
 | 39 | **رفع واقعی زنجیره sync→deploy**: push با `GITHUB_TOKEN` پیش‌فرض ورک‌فلوی `on: push` را فعال نمی‌کند (محافظ ضدحلقه GitHub)، پس حذف `[skip ci]` به‌تنهایی کافی نبود؛ حالا `update-youtube.yml` بعد از کامیت فید، Deploy را صریحاً با `gh workflow run` dispatch می‌کند (workflow_dispatch از آن محدودیت مستثنی است) |
 | 40 | تست `works.test.ts` برای کاورهای تیک‌تاک به invariant واقعی اصلاح شد: کاور محلی مجاز است ولی باید متعلق به همان ویدیو باشد (sync خودکارِ بعد از مرج، هر ۲۶ کاور را محلی و پایدار کرد) |
 
-### باقی‌مانده برای بعد (طبق نقشه راه)
-- انتقال ویدیوها/تصاویر به CDN (`VITE_MEDIA_BASE_URL` آماده است)
-- شکستن مونولیت ۸۶KB `order.html` (داده‌اش حالا از content.ts تزریق می‌شود)
-- تنظیم توکن Graph API اینستاگرام برای sync واقعی آمار (اختیاری)
+### فاز ۴ — شکستن مونولیت order و پاک‌سازی نهایی (۴ دسامبر ۲۰۲۶ — همین برنچ)
+
+| # | اصلاح |
+|---|-------|
+| 41 | **مونولیت ۸۹KB order.html شکسته شد**: CSS (۱۸KB) → `public/order.css`، منطق فرم (۴۶KB) → `public/order.js` (defer)؛ HTML به ۲۴KB رسید؛ فقط اسکریپت کوچک ضد-FOUC تم/زبان inline ماند؛ prerender حالا `dist/order.js` را از content.ts سینک می‌کند و تست‌های اسموک با ساختار جدید تطبیق یافتند |
+| 42 | باگ `WorkLightbox`: پارامتر `?autoplay` روی `youtubeEmbedUrl`های دارای query (از فید) با `&` الحاق می‌شود نه `?` دوم |
+| 43 | `FEATURED_REELS` به‌جای ایندکس شکننده `WORK_ITEMS[8]` با id پایدار lookup می‌شود (+ fallback) |
+| 44 | حذف فایل مرده `src/utils/instagram.ts` (۱۸۴ خط بدون ارجاع) و حذف `'Inter'` از همه font-stackها (فونتی که هرگز ship نمی‌شد) |
+| 45 | README: راهنمای گام‌به‌گام اتصال Instagram Graph API (دو سکرت `INSTAGRAM_ACCESS_TOKEN` / `INSTAGRAM_USER_ID`) |
+
+### باقی‌مانده — نیازمند اقدام مالک (خارج از کد)
+- **CDN:** آپلود `public/videos/portfolio/` و `public/images/portfolio/` روی R2/Bunny و ست‌کردن `VITE_MEDIA_BASE_URL` (راهنما در README؛ کد آماده است)
+- **اینستاگرام:** ساخت دو سکرت Graph API در تنظیمات ریپو (راهنمای کامل در README؛ اسکریپت آماده است)
 
 > ⚠️ **نکته استقرار:** اصلاح بحرانی `[skip ci]` تنها پس از **مرج این برنچ به `main`** فعال می‌شود؛ بعد از آن، اولین اجرای sync (یا یک `workflow_dispatch` دستی روی Deploy) سایت زنده را با داده‌های تازه به‌روز می‌کند.
