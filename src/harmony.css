@@ -5,7 +5,7 @@
 
 :root {
   --font-sans-fa: 'Vazirmatn', Tahoma, sans-serif;
-  --font-sans-en: 'Unbounded', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans-en: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Radius Scale: 8, 12, 16, 24, 9999px */
   --radius-sm: 8px;

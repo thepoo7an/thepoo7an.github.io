@@ -140,8 +140,27 @@ if (htmlContent.includes('7683796098250558753') || htmlContent.includes('mahan02
   process.exit(1);
 }
 const orderHtmlContent = fs.readFileSync(orderHtmlPath, 'utf8');
-if (orderHtmlContent.includes('۴۹۰٬۰۰۰')) {
-  console.error('❌ FAIL: dist/order.html contains stale 490,000 Toman pricing');
+// Order form CSS/JS are split into cacheable files; include them in content checks.
+const orderCssPath = path.join(distDir, 'order.css');
+const orderJsPath = path.join(distDir, 'order.js');
+for (const [label, p] of [
+  ['order.css', orderCssPath],
+  ['order.js', orderJsPath],
+]) {
+  if (!fs.existsSync(p)) {
+    console.error(`❌ FAIL: dist/${label} missing (order.html split assets)`);
+    process.exit(1);
+  }
+}
+const orderCssContent = fs.readFileSync(orderCssPath, 'utf8');
+const orderJsContent = fs.readFileSync(orderJsPath, 'utf8');
+const orderAllContent = orderHtmlContent + orderCssContent + orderJsContent;
+if (orderAllContent.includes('۴۹۰٬۰۰۰')) {
+  console.error('❌ FAIL: dist order page contains stale 490,000 Toman pricing');
+  process.exit(1);
+}
+if (!orderJsContent.includes('۱۵۰٬۰۰۰') || !orderJsContent.includes('priceMap')) {
+  console.error('❌ FAIL: dist/order.js missing synced priceMap content');
   process.exit(1);
 }
 const notFoundPath = path.join(distDir, '404.html');
@@ -164,8 +183,8 @@ if (!manifestContent.includes('#050506')) {
   );
   process.exit(1);
 }
-if (/font-size:\s*(?:10\.5|11|11\.5)px/i.test(orderHtmlContent)) {
-  console.error('❌ FAIL: dist/order.html still contains sub-12px CSS font-size rules');
+if (/font-size:\s*(?:10\.5|11|11\.5)px/i.test(orderHtmlContent + orderCssContent)) {
+  console.error('❌ FAIL: dist order page CSS still contains sub-12px font-size rules');
   process.exit(1);
 }
 console.log(

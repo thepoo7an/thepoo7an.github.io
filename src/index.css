@@ -2,7 +2,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: 'Vazirmatn', 'Inter', -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+  --font-sans: 'Vazirmatn', -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
   --font-display: 'Unbounded', 'Vazirmatn', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 
@@ -33,7 +33,7 @@
    ========================================================================== */
 :root {
   --fa: 'Vazirmatn', Tahoma, sans-serif;
-  --en: 'Unbounded', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --en: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
   --nav-h: 64px;
 
   /* Default Dark — Obsidian Studio Canvas */
@@ -147,7 +147,6 @@ body {
 /* English mode: switch body copy away from the Persian-first stack */
 body.lang-en {
   font-family:
-    'Inter',
     -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',

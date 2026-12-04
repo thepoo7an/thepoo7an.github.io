@@ -92,6 +92,20 @@ VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 
 ---
 
+## 📷 اتصال Instagram Graph API برای sync واقعی ریلزها (اختیاری)
+
+اسکریپت `scripts/fetch-instagram.js` از قبل آماده است و در ورک‌فلوی sync اجرا می‌شود؛ فقط دو سکرت لازم دارد. بدون آن‌ها، فید اینستاگرام از داده دستی (`src/data/instagram.json`) استفاده می‌کند.
+
+۱. در [Meta for Developers](https://developers.facebook.com) یک اپ بسازید و محصول **Instagram Graph API** را اضافه کنید (اکانت باید Professional/Creator باشد و به یک صفحه فیسبوک متصل شود).
+۲. یک **Long-Lived Access Token** با مجوزهای `instagram_basic` و `pages_read_engagement` بگیرید (توکن ۶۰ روزه است؛ تمدید خودکار آن با یک call ساده `GET /refresh_access_token` ممکن است).
+۳. شناسه عددی کاربر اینستاگرام (IG User ID) را از `GET /me/accounts → instagram_business_account` بردارید.
+۴. در ریپازیتوری GitHub: **Settings → Secrets and variables → Actions** دو سکرت بسازید:
+   - `INSTAGRAM_ACCESS_TOKEN`
+   - `INSTAGRAM_USER_ID`
+۵. تمام — اجرای بعدی ورک‌فلوی sync (هر ۶ ساعت یا دستی با workflow_dispatch) آمار واقعی ریلزها را می‌کشد و در صورت تغییر، دیپلوی خودکار انجام می‌شود.
+
+---
+
 ## 📁 ساختار پروژه (Project Structure)
 
 ```text

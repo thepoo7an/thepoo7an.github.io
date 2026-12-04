@@ -279,10 +279,13 @@ export const WorkLightbox: React.FC<WorkLightboxProps> = ({
           />
         ) : activeItem.isYouTube ? (
           <iframe
-            src={`${
-              activeItem.youtubeEmbedUrl ||
-              `https://www.youtube-nocookie.com/embed/${activeItem.youtubeId}`
-            }?autoplay=1&rel=0&modestbranding=1`}
+            src={(() => {
+              const base =
+                activeItem.youtubeEmbedUrl ||
+                `https://www.youtube-nocookie.com/embed/${activeItem.youtubeId}`;
+              // Feed-sourced embed URLs may already carry a query string.
+              return `${base}${base.includes('?') ? '&' : '?'}autoplay=1&rel=0&modestbranding=1`;
+            })()}
             title={itemTitle}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen

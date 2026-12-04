@@ -72,11 +72,27 @@ function buildEnglishPage(template, enAppHtml, meta, structuredData) {
 }
 
 /**
- * Patch dist/order.html so its pricing/FAQ/option copy comes from
- * src/data/content.ts (single source of truth) instead of drifting
- * hardcoded duplicates.
+ * Patch dist/order.html (static Persian FAQ markup) so its copy comes from
+ * src/data/content.ts (single source of truth).
  */
-function patchOrderHtml(html, { plans, orderFaqs }) {
+function patchOrderHtml(html, { orderFaqs }) {
+  for (const f of orderFaqs) {
+    const qRe = new RegExp(`(<span id="faq-q-${f.id}">)[^<]*(</span>)`);
+    const aRe = new RegExp(`(<p id="faq-a-${f.id}">)[^<]*(</p>)`);
+    if (!qRe.test(html) || !aRe.test(html)) {
+      throw new Error(`order.html: FAQ markup for "${f.id}" not found`);
+    }
+    html = html.replace(qRe, `$1${htmlEscape(f.qFa)}$2`);
+    html = html.replace(aRe, `$1${htmlEscape(f.aFa)}$2`);
+  }
+  return html;
+}
+
+/**
+ * Patch dist/order.js (form logic) so its pricing/FAQ/option copy comes
+ * from src/data/content.ts instead of drifting hardcoded duplicates.
+ */
+function patchOrderJs(html, { plans, orderFaqs }) {
   // --- 1. priceMap (keys are the Persian <option value> strings) ---
   const priceMapEntries = plans
     .map(
@@ -91,21 +107,10 @@ function patchOrderHtml(html, { plans, orderFaqs }) {
     )
     .join(',\n');
   const priceMapRe = /var priceMap = \{[\s\S]*?\n {6}\};/;
-  if (!priceMapRe.test(html)) throw new Error('order.html: priceMap block not found');
+  if (!priceMapRe.test(html)) throw new Error('order.js: priceMap block not found');
   html = html.replace(priceMapRe, `var priceMap = {\n${priceMapEntries}\n      };`);
 
-  // --- 2. Static Persian FAQ markup (spans/paragraphs) ---
-  for (const f of orderFaqs) {
-    const qRe = new RegExp(`(<span id="faq-q-${f.id}">)[^<]*(</span>)`);
-    const aRe = new RegExp(`(<p id="faq-a-${f.id}">)[^<]*(</p>)`);
-    if (!qRe.test(html) || !aRe.test(html)) {
-      throw new Error(`order.html: FAQ markup for "${f.id}" not found`);
-    }
-    html = html.replace(qRe, `$1${htmlEscape(f.qFa)}$2`);
-    html = html.replace(aRe, `$1${htmlEscape(f.aFa)}$2`);
-  }
-
-  // --- 3. I18N dictionary FAQ strings (fa block first, en block second) ---
+  // --- 2. I18N dictionary FAQ strings (fa block first, en block second) ---
   const i18nKeyByFaqId = {
     audio: 'faqAudio',
     delivery: 'faqDelivery',
@@ -115,7 +120,7 @@ function patchOrderHtml(html, { plans, orderFaqs }) {
   };
   for (const f of orderFaqs) {
     const key = i18nKeyByFaqId[f.id];
-    if (!key) throw new Error(`order.html: no I18N key mapping for FAQ "${f.id}"`);
+    if (!key) throw new Error(`order.js: no I18N key mapping for FAQ "${f.id}"`);
     for (const [suffix, faVal, enVal] of [
       ['Q', f.qFa, f.qEn],
       ['A', f.aFa, f.aEn],
@@ -128,7 +133,7 @@ function patchOrderHtml(html, { plans, orderFaqs }) {
       });
       if (occurrence !== 2) {
         throw new Error(
-          `order.html: expected 2 occurrences of ${key}${suffix}, found ${occurrence}`
+          `order.js: expected 2 occurrences of ${key}${suffix}, found ${occurrence}`
         );
       }
     }
@@ -141,7 +146,7 @@ function patchOrderHtml(html, { plans, orderFaqs }) {
     html = html.replace(re, (match) => {
       occurrence += 1;
       const placeholderMatch = match.match(/'(?:[^'\\]|\\.)*'/);
-      if (!placeholderMatch) throw new Error('order.html: typeOpts placeholder not found');
+      if (!placeholderMatch) throw new Error('order.js: typeOpts placeholder not found');
       const labels = plans.map((p) => (occurrence === 1 ? p.optionLabelFa : p.optionLabelEn));
       const rows = [placeholderMatch[0], ...labels.map((l) => `'${jsStr(l)}'`)]
         .map((row) => `        ${row}`)
@@ -149,7 +154,7 @@ function patchOrderHtml(html, { plans, orderFaqs }) {
       return `typeOpts: [\n${rows}\n      ]`;
     });
     if (occurrence !== 2) {
-      throw new Error(`order.html: expected 2 typeOpts arrays, found ${occurrence}`);
+      throw new Error(`order.js: expected 2 typeOpts arrays, found ${occurrence}`);
     }
   }
 
@@ -231,15 +236,26 @@ async function prerender() {
   );
   console.log(`✓ EN SEO validation: keyword verified = ${enHtml.includes('Lyric Typography')}`);
 
-  // --- order.html content sync from src/data/content.ts ---
+  // --- order page content sync from src/data/content.ts ---
   const orderHtmlPath = path.join(distDir, 'order.html');
   if (fs.existsSync(orderHtmlPath)) {
     const orderHtml = fs.readFileSync(orderHtmlPath, 'utf8');
-    const patched = patchOrderHtml(orderHtml, { plans: PLANS, orderFaqs: ORDER_FAQS });
-    fs.writeFileSync(orderHtmlPath, patched, 'utf8');
-    console.log('✓ order.html pricing/FAQ/options synced from src/data/content.ts');
+    fs.writeFileSync(orderHtmlPath, patchOrderHtml(orderHtml, { orderFaqs: ORDER_FAQS }), 'utf8');
+    console.log('✓ order.html FAQ markup synced from src/data/content.ts');
   } else {
     console.warn('Warning: dist/order.html not found — skipping content sync');
+  }
+  const orderJsPath = path.join(distDir, 'order.js');
+  if (fs.existsSync(orderJsPath)) {
+    const orderJs = fs.readFileSync(orderJsPath, 'utf8');
+    fs.writeFileSync(
+      orderJsPath,
+      patchOrderJs(orderJs, { plans: PLANS, orderFaqs: ORDER_FAQS }),
+      'utf8'
+    );
+    console.log('✓ order.js priceMap/I18N/type options synced from src/data/content.ts');
+  } else {
+    console.warn('Warning: dist/order.js not found — skipping content sync');
   }
 
   // Clean up cache

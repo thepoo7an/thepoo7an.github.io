@@ -762,8 +762,13 @@ export function buildMergedWorkItems(
   return merged;
 }
 
+/** Look up a curated work item by stable id (index positions shift as feeds sync). */
+function featured(id: string, fallbackIndex: number): WorkItem {
+  return WORK_ITEMS.find((w) => w.id === id) ?? WORK_ITEMS[fallbackIndex];
+}
+
 export const FEATURED_REELS: Record<'lyric916' | 'dorc' | 'topbooker', WorkItem> = {
-  lyric916: WORK_ITEMS[0],
-  dorc: WORK_ITEMS[2],
-  topbooker: WORK_ITEMS[8] || WORK_ITEMS[6],
+  lyric916: featured('instagram-DbgAe6cNsdr', 0),
+  dorc: featured('instagram-Dap1kn2yfAl', 2),
+  topbooker: featured('youtube-Eh0NDneIYqA', 6),
 };
