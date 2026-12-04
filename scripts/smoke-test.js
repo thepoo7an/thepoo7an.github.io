@@ -271,4 +271,34 @@ for (const [label, content] of [
 }
 console.log('✅ PASS: Shared GA loader present; static pages free of hardcoded gtag snippets');
 
+// Test 11: Consent banner — shipped and wired into every page, Consent Mode defaults in ga.js
+const consentPath = path.join(distDir, 'consent.js');
+if (!fs.existsSync(consentPath)) {
+  console.error('❌ FAIL: dist/consent.js (cookie consent banner) missing');
+  process.exit(1);
+}
+const gaLoaderContent = fs.readFileSync(gaLoaderPath, 'utf8');
+if (
+  !gaLoaderContent.includes("'consent', 'default'") ||
+  !gaLoaderContent.includes('setAnalyticsConsent')
+) {
+  console.error(
+    '❌ FAIL: dist/ga.js is missing Consent Mode v2 defaults or the setAnalyticsConsent API'
+  );
+  process.exit(1);
+}
+const enIndexPath = path.join(distDir, 'en', 'index.html');
+for (const [label, p] of [
+  ['index.html', distHtmlPath],
+  ['en/index.html', enIndexPath],
+  ['order.html', orderHtmlPath],
+  ['404.html', notFoundPath],
+]) {
+  if (!fs.existsSync(p) || !fs.readFileSync(p, 'utf8').includes('consent.js')) {
+    console.error(`❌ FAIL: dist/${label} does not load the consent banner (consent.js)`);
+    process.exit(1);
+  }
+}
+console.log('✅ PASS: Consent banner shipped on all pages with Consent Mode v2 defaults');
+
 console.log('🎉 All Smoke Tests Passed Successfully!');

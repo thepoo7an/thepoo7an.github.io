@@ -109,9 +109,13 @@ describe('buildMergedWorkItems', () => {
     for (const id of fixedIds) {
       const item = items.find((i) => i.id === id);
       expect(item, id).toBeDefined();
-      // Must never point at another video's local cover again.
-      expect(item!.primarySrc).not.toMatch(/\/tiktok\/\d+\.(webp|jpg)$/);
       expect(item!.primarySrc.length).toBeGreaterThan(0);
+      // A local cover is fine (the auto-sync regenerates them) — but it must
+      // never point at ANOTHER video's cover again.
+      const local = item!.primarySrc.match(/\/tiktok\/(\d+)\.(webp|jpg)$/);
+      if (local) {
+        expect(`tiktok-${local[1]}`, `${id} cover belongs to another video`).toBe(id);
+      }
     }
   });
 });
