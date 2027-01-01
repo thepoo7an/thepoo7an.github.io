@@ -320,4 +320,27 @@ for (const [label, p] of [
 }
 console.log('✅ PASS: Consent banner shipped on all pages with Consent Mode v2 defaults');
 
+// Test 12: Verify 404.html uses root-absolute paths, ga.js drops anonymize_ip, and no zip shipped in public/assets
+if (/(?:href|src)=["']\.\//i.test(notFoundForGa)) {
+  console.error('❌ FAIL: dist/404.html contains relative "./" paths that break on nested routes');
+  process.exit(1);
+}
+if (gaLoaderContent.includes('anonymize_ip')) {
+  console.error('❌ FAIL: dist/ga.js still contains deprecated anonymize_ip parameter');
+  process.exit(1);
+}
+const strayAssetsDir = path.join(distDir, 'assets', 'aistudio');
+if (fs.existsSync(strayAssetsDir)) {
+  const strayFiles = fs.readdirSync(strayAssetsDir).filter((f) => f.endsWith('.zip'));
+  if (strayFiles.length > 0) {
+    console.error(
+      `❌ FAIL: Stray archive(s) shipped in dist/assets/aistudio: ${strayFiles.join(', ')}`
+    );
+    process.exit(1);
+  }
+}
+console.log(
+  '✅ PASS: 404 root-absolute paths, GA4 config cleanliness, and dist/assets integrity verified'
+);
+
 console.log('🎉 All Smoke Tests Passed Successfully!');

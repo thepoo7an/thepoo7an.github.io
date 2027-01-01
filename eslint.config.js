@@ -11,7 +11,11 @@ export default tseslint.config(
       'node_modules/**',
       '.agents/**',
       'skills/**',
-      'public/**',
+      'public/data/**',
+      'public/fonts/**',
+      'public/icons/**',
+      'public/images/**',
+      'public/videos/**',
       'coverage/**',
       '*.html',
     ],
@@ -34,6 +38,18 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' },
       ],
+    },
+  },
+  {
+    files: ['public/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { ...globals.browser },
+    },
+    rules: {
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
   {

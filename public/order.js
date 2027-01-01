@@ -193,8 +193,14 @@
 
     setText('skipLink', t.skipLink);
     setText('backLinkText', t.backLink);
+    var homeHref = currentLang === 'en' ? '/en/' : '/';
+    var brandLink = document.querySelector('.brand');
+    if (brandLink) brandLink.setAttribute('href', homeHref);
     var backLink = document.getElementById('backLink');
-    if (backLink) backLink.setAttribute('aria-label', t.backAria);
+    if (backLink) {
+      backLink.setAttribute('href', homeHref);
+      backLink.setAttribute('aria-label', t.backAria);
+    }
     if (langBtn) {
       langBtn.textContent = t.langBtnText;
       langBtn.setAttribute('aria-label', t.langBtnAria);
@@ -623,7 +629,17 @@
   /* Toast */
   var toast = document.getElementById('toast'), toastTimer;
   function showToast(msg){
-    toast.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>' + msg;
+    while (toast.firstChild) toast.removeChild(toast.firstChild);
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M20 6L9 17l-5-5');
+    svg.appendChild(path);
+    var label = document.createElement('span');
+    label.textContent = String(msg || '');
+    toast.appendChild(svg);
+    toast.appendChild(label);
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3800);

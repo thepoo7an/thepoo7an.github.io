@@ -132,9 +132,7 @@ function patchOrderJs(html, { plans, orderFaqs }) {
         return `${key}${suffix}: '${jsStr(occurrence === 1 ? faVal : enVal)}'`;
       });
       if (occurrence !== 2) {
-        throw new Error(
-          `order.js: expected 2 occurrences of ${key}${suffix}, found ${occurrence}`
-        );
+        throw new Error(`order.js: expected 2 occurrences of ${key}${suffix}, found ${occurrence}`);
       }
     }
   }

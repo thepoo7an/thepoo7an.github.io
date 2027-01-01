@@ -61,11 +61,23 @@
     if (el && el.parentNode) el.parentNode.removeChild(el);
   }
 
+  function applyBannerTheme(banner, decline) {
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    banner.style.background = isLight ? '#ffffff' : '#18181b';
+    banner.style.color = isLight ? '#09090b' : '#fafafa';
+    banner.style.borderColor = isLight ? 'rgba(9,9,11,0.14)' : '#3f3f46';
+    banner.style.boxShadow = isLight
+      ? '0 12px 32px rgba(9,9,11,0.14)'
+      : '0 12px 32px rgba(0,0,0,0.45)';
+    decline.style.color = isLight ? '#3f3f46' : '#d4d4d8';
+    decline.style.borderColor = isLight ? 'rgba(9,9,11,0.2)' : '#3f3f46';
+  }
+
   function show() {
     if (document.getElementById('consent-banner')) return;
 
     // Clear the SPA's fixed mobile tab bar when present on small screens.
-    var hasTabBar = !!document.querySelector('nav[class*="fixed bottom-0"]');
+    var hasTabBar = !!document.querySelector('[data-mobile-tabbar]');
     var isNarrow = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
     var bottom = hasTabBar && isNarrow ? 'calc(76px + env(safe-area-inset-bottom,0px))' : '12px';
 
@@ -75,10 +87,12 @@
     banner.setAttribute('aria-label', T.aria);
     banner.dir = isEn ? 'ltr' : 'rtl';
     banner.style.cssText =
-      'position:fixed;bottom:' + bottom + ';left:12px;right:12px;z-index:9999;' +
+      'position:fixed;bottom:' +
+      bottom +
+      ';left:12px;right:12px;z-index:9999;' +
       'max-width:560px;margin-inline:auto;box-sizing:border-box;' +
-      'background:#18181b;color:#fafafa;border:1px solid #3f3f46;border-radius:16px;' +
-      'padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.45);' +
+      'border:1px solid #3f3f46;border-radius:16px;' +
+      'padding:16px 18px;' +
       'font:14px/1.7 Vazirmatn,system-ui,sans-serif;' +
       'display:flex;flex-wrap:wrap;align-items:center;gap:12px;';
 
@@ -96,7 +110,7 @@
     var accept = document.createElement('button');
     accept.type = 'button';
     accept.textContent = T.accept;
-    accept.style.cssText = btnBase + 'background:#3b82f6;color:#fff;';
+    accept.style.cssText = btnBase + 'background:#2563eb;color:#fff;';
     accept.onclick = function () {
       decide(true);
     };
@@ -104,11 +118,27 @@
     var decline = document.createElement('button');
     decline.type = 'button';
     decline.textContent = T.decline;
-    decline.style.cssText =
-      btnBase + 'background:transparent;color:#d4d4d8;border:1px solid #3f3f46;';
+    decline.style.cssText = btnBase + 'background:transparent;border:1px solid #3f3f46;';
     decline.onclick = function () {
       decide(false);
     };
+
+    applyBannerTheme(banner, decline);
+
+    var observer = null;
+    if (typeof MutationObserver !== 'undefined') {
+      observer = new MutationObserver(function () {
+        if (!document.body.contains(banner)) {
+          observer.disconnect();
+          return;
+        }
+        applyBannerTheme(banner, decline);
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+    }
 
     btnWrap.appendChild(accept);
     btnWrap.appendChild(decline);

@@ -708,9 +708,12 @@ export function buildMergedWorkItems(
       .filter((v): v is YouTubeVideoEntry => Boolean(v && v.videoId))
       .map((v) => [`youtube-${v.videoId}`, v])
   );
+  const ttOwner = (tiktokData.username || 'thepoo7an').toLowerCase();
   const ttStatsById = new Map<string, TikTokVideo>(
     [tiktokData.latestVideo, tiktokData.mostViewedVideo, ...(tiktokData.videos || [])]
-      .filter((v): v is TikTokVideo => Boolean(v && v.id))
+      .filter((v): v is TikTokVideo =>
+        Boolean(v && v.id && (!v.authorName || v.authorName.toLowerCase() === ttOwner))
+      )
       .map((v) => [`tiktok-${v.id}`, v])
   );
 

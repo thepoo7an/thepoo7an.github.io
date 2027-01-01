@@ -146,13 +146,7 @@ body {
 
 /* English mode: switch body copy away from the Persian-first stack */
 body.lang-en {
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    Tahoma,
-    sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
 }
 
 :where(h1, h2, h3, h4) {

@@ -292,8 +292,19 @@ git commit -m "chore(media): auto-sync multi-platform releases"
 | 44 | حذف فایل مرده `src/utils/instagram.ts` (۱۸۴ خط بدون ارجاع) و حذف `'Inter'` از همه font-stackها (فونتی که هرگز ship نمی‌شد) |
 | 45 | README: راهنمای گام‌به‌گام اتصال Instagram Graph API (دو سکرت `INSTAGRAM_ACCESS_TOKEN` / `INSTAGRAM_USER_ID`) |
 
+### فاز ۵ — پاک‌سازی نهایی، بهینه‌سازی دارایی‌ها و همگام‌سازی کاور ریلز اینستاگرام (۱ ژانویه ۲۰۲۷)
+
+| # | اصلاح |
+|---|-------|
+| 46 | **رفع باگ `public/404.html`:** تبدیل تمام مسیرهای نسبی (`./`) به ریشه‌ای (`/`) برای عملکرد درست در URLهای تو در تو + ارسال `?lang=en` و `/en/` در حالت انگلیسی |
+| 47 | **پاک‌سازی کامل فایل‌های باقی‌مانده:** حذف `public/assets/aistudio/thepoo7an-final-patch_ee9b1fb2.zip`، `src/components/FAQ.tsx`، `src/utils/instagram.ts`، `public/404-handler.js`، ۵ کاور بدون ارجاع تیک‌تاک و ۳ فایل خام JPG یوتیوب |
+| 48 | **کاهش ~۲.۶ مگابایت از حجم دارایی‌ها:** تبدیل ۵ کاور خام JPG تیک‌تاک (`2441.3KB`) به WebP بهینه (`86.0KB` — کاهش ۹۶.۵٪) و حذف ۳ فایل فونت استاتیک بلااستفاده‌ی `Vazirmatn-Regular/Bold/ExtraBold.woff2` (`272KB`) |
+| 49 | **مسیرهای ریشه‌ای PWA و فرم سفارش:** اصلاح `public/manifest.webmanifest` و `order.html` به مسیر `/` (رفع همه‌ی هشدارهای بیلد Vite) + هدایت `#backLink` و لوگو در حالت انگلیسی `order.html` به `/en/` |
+| 50 | **پالایش کد و کیفیت:** حذف `anonymize_ip` از `public/ga.js`، همگام‌سازی بنر `public/consent.js` با تم روشن/تاریک و صفت `data-mobile-tabbar`، ایمن‌سازی `showToast()` با DOM/textContent، استفاده از `SITE_META` در `LanguageContext.tsx`، افزودن فیلتر مالکیت در `ttStatsById` (`works.ts`)، اضافه‌کردن `hreflang` به `sitemap.xml`، افزودن `format:check` به `ci.yml`، فعال‌سازی ESLint روی `public/*.js` و افزودن تست دود ۱۲ |
+| 51 | **کش WebP و دریافت بدون توکن کاور ریلزهای اینستاگرام:** ارتقای `scripts/fetch-instagram.js` با کش دائمی WebP (`640×800`) برای مسیر Graph API و fallback عمومی (`og:image` / `embed`) با تأیید مالکیت `@thepoo7an` از روی `src/data/instagram-reels.txt` + افزودن `public/images/portfolio/instagram` به `git add` در `update-youtube.yml` |
+
 ### باقی‌مانده — نیازمند اقدام مالک (خارج از کد)
 - **CDN:** آپلود `public/videos/portfolio/` و `public/images/portfolio/` روی R2/Bunny و ست‌کردن `VITE_MEDIA_BASE_URL` (راهنما در README؛ کد آماده است)
-- **اینستاگرام:** ساخت دو سکرت Graph API در تنظیمات ریپو (راهنمای کامل در README؛ اسکریپت آماده است)
+- **اینستاگرام:** بدون توکن کافی است لینک ریلز جدید را در بالای `src/data/instagram-reels.txt` اضافه کنید تا کاور WebP آن خودکار دانلود و نمایش داده شود؛ برای کشف کاملاً خودکار بدون ویرایش لیست، دو سکرت `INSTAGRAM_ACCESS_TOKEN` / `INSTAGRAM_USER_ID` را در تنظیمات ریپو ثبت کنید.
 
-> ⚠️ **نکته استقرار:** اصلاح بحرانی `[skip ci]` تنها پس از **مرج این برنچ به `main`** فعال می‌شود؛ بعد از آن، اولین اجرای sync (یا یک `workflow_dispatch` دستی روی Deploy) سایت زنده را با داده‌های تازه به‌روز می‌کند.
+> ⚠️ **نکته استقرار:** بعد از مرج و push به `main`، اجرای خودکار `gh workflow run deploy.yml --ref main` از داخل `update-youtube.yml` را یک‌بار در تب Actions بررسی کنید.

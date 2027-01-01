@@ -1,0 +1,14 @@
+# Add new public Instagram Reel URLs or shortcodes below (one per line).
+# Running `node scripts/fetch-instagram.js` (or the 6-hour GitHub Action)
+# will verify ownership (@thepoo7an), fetch the cover image without requiring
+# an API token, cache it as WebP under public/images/portfolio/instagram/,
+# and update both src/data/instagram.json and public/data/instagram.json.
+#
+# Full auto-discovery still works via INSTAGRAM_ACCESS_TOKEN + INSTAGRAM_USER_ID.
+
+https://www.instagram.com/reel/Dc5pgATNmAk/
+https://www.instagram.com/reel/DcwIWGmNrwz/
+https://www.instagram.com/reel/DceJ1xrNPlo/
+https://www.instagram.com/reel/DbgAe6cNsdr/
+https://www.instagram.com/reel/DavRKRKNwhu/
+https://www.instagram.com/reel/Dap1kn2yfAl/

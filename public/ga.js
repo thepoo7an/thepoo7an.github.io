@@ -66,5 +66,5 @@
   }
 
   window.gtag('js', new Date());
-  window.gtag('config', DEFAULT_ID, { anonymize_ip: true });
+  window.gtag('config', DEFAULT_ID);
 })();

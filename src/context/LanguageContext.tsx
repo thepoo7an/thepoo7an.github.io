@@ -1,4 +1,5 @@
 import React from 'react';
+import { SITE_META } from '../data/content';
 
 export type Language = 'fa' | 'en';
 
@@ -59,23 +60,17 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode; initialLang
     document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
     if (lang === 'en') {
       document.body.classList.add('lang-en');
-      document.title = 'THEPOO7AN | Music Lyric Typography & Video Editing — Pooyan Karimi';
+      document.title = SITE_META.titleEn;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
-        metaDesc.setAttribute(
-          'content',
-          'Pooyan Karimi (@thepoo7an) — Specialized music lyric typography, reels video editing, and beat-synced visual production for artists and release marketing teams.'
-        );
+        metaDesc.setAttribute('content', SITE_META.descriptionEn);
       }
     } else {
       document.body.classList.remove('lang-en');
-      document.title = 'تایپوگرافی لیریک و ادیت موزیک | THEPOO7AN';
+      document.title = SITE_META.titleFa;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
-        metaDesc.setAttribute(
-          'content',
-          'سفارش تایپوگرافی لیریک موزیک، ادیت ویدیو با متن آهنگ و طراحی کاور موزیک — پویان کریمی (@thepoo7an).'
-        );
+        metaDesc.setAttribute('content', SITE_META.descriptionFa);
       }
     }
   }, [lang]);

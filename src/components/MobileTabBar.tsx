@@ -15,6 +15,7 @@ export const MobileTabBar: React.FC = () => {
 
   return (
     <nav
+      data-mobile-tabbar="true"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 items-center bg-card/92 backdrop-blur-xl border-t border-border px-1 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))]"
       aria-label={isEn ? 'Mobile quick navigation' : 'ناوبری سریع موبایل'}
     >
